@@ -424,26 +424,26 @@ button,input,select,textarea{font:inherit}
 .hero-mode{
   display:inline-flex;
   align-items:center;
-  gap:8px;
-  border:1px solid rgba(14,116,104,.14);
-  background:rgba(255,255,255,.8);
+  gap:10px;
   color:var(--green-strong);
-  padding:8px 12px;
-  border-radius:999px;
-  font-size:.76rem;
-  font-weight:900;
-  letter-spacing:.08em;
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.14em;
   text-transform:uppercase;
-  box-shadow:var(--shadow-soft);
-  backdrop-filter:blur(12px);
+  line-height:1;
 }
 .hero-mode:before{
   content:"";
-  width:10px;
-  height:10px;
-  border-radius:50%;
-  background:linear-gradient(135deg,var(--green),var(--sea));
-  box-shadow:0 0 0 6px rgba(14,116,104,.09);
+  width:18px;
+  height:18px;
+  border-radius:6px;
+  background:
+    linear-gradient(var(--green),var(--green)) center / 8px 1.5px no-repeat,
+    linear-gradient(var(--green),var(--green)) center / 1.5px 8px no-repeat,
+    linear-gradient(180deg,rgba(223,245,239,.96),rgba(223,245,239,.62));
+  border:1px solid rgba(14,116,104,.12);
+  box-shadow:0 8px 20px rgba(16,41,54,.05);
+  flex:none;
 }
 .eyebrow,.section-title>span,.doctor-copy>span,.branch-card>div>span,.sheet-head>span,.quick-result>div>span{
   display:inline-flex;

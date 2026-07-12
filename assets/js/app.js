@@ -340,7 +340,7 @@ function runBranchAction(branchKey) {
   }
   const problem = branchActionProblem || (branchActionType === "book" ? selectedProblem : "");
   const text = getWhatsAppMessage(branch.name, problem);
-  window.open(`https://wa.me/${branch.whatsapp}?text=${text}`, "_blank", "noopener");
+  window.open(`https://wa.me/${branch.whatsapp}?text=${text}`, "_blank", "noopener,noreferrer");
 }
 
 function trapFocus(e) {
@@ -1009,7 +1009,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `Problem: ${encodeURIComponent(problem)}%0A` +
       `Message: ${encodeURIComponent(message || "Please call me for appointment timing.")}`;
     trackEvent("whatsapp_booking_submit");
-    window.open(`https://wa.me/${branchPhone}?text=${text}`, "_blank", "noopener");
+    window.open(`https://wa.me/${branchPhone}?text=${text}`, "_blank", "noopener,noreferrer");
   });
 
   const revealObserver = new IntersectionObserver(entries => {
