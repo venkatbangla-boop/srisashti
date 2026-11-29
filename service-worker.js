@@ -1,4 +1,4 @@
-const CACHE_NAME = "sri-sashti-v63-anatomy-link";
+const CACHE_NAME = "sri-sashti-v64-logo-playback";
 const ASSETS = [
   "/",
   "/index.html",
@@ -89,10 +89,40 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+/** Serve valid byte ranges for the original logo videos, including from offline cache.
+ * Partial responses never replace the cached complete clip; other routes are unchanged.
+ */
+async function serveLogoVideo(request, url) {
+  const stored = await caches.match(url.pathname);
+  if (!stored || stored.status !== 200) return fetch(request);
+  const range = request.headers.get("Range");
+  if (!range) return stored;
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+  if (!match || (!match[1] && !match[2])) return fetch(request);
+  const bytes = await stored.arrayBuffer();
+  const length = bytes.byteLength;
+  const start = match[1] ? Number(match[1]) : Math.max(0, length - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), length - 1) : length - 1;
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= length || end < start)
+    return new Response(null, {status: 416, headers: {"Content-Range": "bytes */" + length}});
+  const headers = new Headers(stored.headers);
+  // The body is decoded before slicing; keep the original media type, not stale encoding metadata.
+  headers.delete("Content-Encoding");
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Content-Range", "bytes " + start + "-" + end + "/" + length);
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(bytes.slice(start, end + 1), {status: 206, headers});
+}
+
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === "/assets/videos/sashti-logo-motion.mp4" ||
+      url.pathname === "/assets/videos/sashti-logo-motion.webm") {
+    event.respondWith(serveLogoVideo(event.request, url));
+    return;
+  }
   // The optional atlas assets should load on demand, never enter the clinic offline cache,
   // and never receive a cached HTML fallback in place of a missing model.
   if (url.pathname === "/anatomy" || url.pathname.startsWith("/anatomy/")) return;
