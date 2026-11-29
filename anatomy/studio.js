@@ -1,6 +1,6 @@
 /** Owns the standalone WebGL atlas lifecycle. No patient data, background APIs or clinic integration. */
 import * as T from 'three';
-import {CanvasAtlas} from './canvas-atlas.js';
+import {CanvasAtlas} from './canvas-atlas.js?v=4';
 import { OrbitControls } from './vendor/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
 
@@ -27,12 +27,12 @@ const references=[
  [/vertebra/i,'The bones of the spine support the head and trunk; together they also protect the spinal cord.','முதுகெலும்புகள் தலை மற்றும் உடலைத் தாங்கி முதுகுத்தண்டையும் பாதுகாக்கின்றன.','7-3-the-vertebral-column']
 ];
 const labels = {bones:'Bone', muscles:'Muscle', nerves:'Nerve layer'};
-// The female illustration and CT skeleton are different sources; they must never overlay.
+// The female display uses one sculpture and schematic nerve paths aligned to its joints. Never overlay the separate CT skeleton.
 const modelAssets = Object.freeze({
  male:Object.freeze({bones:'bones',muscles:'muscles',nerves:'nerves'}),
- female:Object.freeze({bones:'female-bones',muscles:'female-muscles'})
+ female:Object.freeze({bones:'female-study-bones',muscles:'female-muscles',nerves:'female-nerves'})
 });
-const assetRevision='pose-3';
+const assetRevision='layers-4';
 const notes = [
  ['femur','The thigh bone, connecting the hip to the knee.'],
  ['patella','The kneecap, located in front of the knee joint.'],
@@ -255,7 +255,7 @@ class AnatomyStudio {
   this.swapping=true;
   this.modelButtons.forEach(x=>x.disabled=true);
   this.buttons.forEach(x=>x.disabled=true);
-  this.status.textContent=model==='female'?this.tr('Loading female skeleton…','பெண் எலும்புக்கூடு ஏற்றப்படுகிறது…'):this.tr('Loading male atlas…','ஆண் மாதிரி ஏற்றப்படுகிறது…');
+  this.status.textContent=model==='female'?this.tr('Loading female atlas…','பெண் மாதிரி ஏற்றப்படுகிறது…'):this.tr('Loading male atlas…','ஆண் மாதிரி ஏற்றப்படுகிறது…');
   this.status.hidden=false;
   const previous={model:this.model,rows:this.rows,layers:this.layers,box:this.bodyBox,home:this.home};
   try{
@@ -298,9 +298,10 @@ class AnatomyStudio {
  /** Explain the coverage difference without pretending that male tissue layers are female. */
  modelText(){
   const female=this.model==='female';
-  const illustrated=female&&!!this.layers.muscles?.group.visible;
-  this.el['model-caption'].textContent=female?(illustrated?this.tr('FEMALE MUSCLE STUDY','பெண் தசைகள் விளக்க மாதிரி'):this.tr('ADULT FEMALE SKELETON','வயது வந்த பெண் எலும்புக்கூடு')):this.tr('ADULT MALE ATLAS','வயது வந்த ஆண் மாதிரி');
-  this.el['model-coverage'].textContent=illustrated?this.tr('Illustrated anatomy · separate reference','விளக்க மாதிரி · தனி ஆதாரம்'):'';
+  this.el['model-caption'].textContent=female?this.tr('ADULT FEMALE ATLAS','வயது வந்த பெண் மாதிரி'):this.tr('ADULT MALE ATLAS','வயது வந்த ஆண் மாதிரி');
+  this.el['model-coverage'].textContent=female?(this.layers.nerves?.group.visible?
+    this.tr('Illustrated anatomy · approximate nerve paths, not a scan','விளக்க மாதிரி · நரம்புப் பாதைகள் தோராயமானவை; ஸ்கேன் அல்ல'):
+    this.tr('Illustrated bones and muscles','எலும்பு மற்றும் தசை விளக்க மாதிரி')):'';
   this.el.inventory.textContent=this.rows.length+this.tr(' named structures in this model.',' பெயரிடப்பட்ட உடல் பகுதிகள்.');
   this.modelButtons.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.model===this.model)));
   this.buttons.forEach(b=>{
@@ -351,9 +352,13 @@ class AnatomyStudio {
   const note=notes.find(([term])=>row.name.toLowerCase().includes(term));
   const general='Turn the model to see where this structure sits. Use Isolate for a clear view.';
   this.el['part-info'].textContent=this.tr(note?.[1]??general,localized?localized[1]+': '+localized[2]:'இந்தப் பகுதி எங்கு இருக்கிறது என்று சுழற்றிப் பாருங்கள்.');
+  const schematic=this.model==='female'&&row.layer==='nerves';
   const ref=references.find(([rx])=>rx.test(row.name));
-  this.el['part-more'].hidden=!ref;
-  if(ref){
+  this.el['part-more'].hidden=!ref&&!schematic;
+  if(schematic){
+   this.el['part-role'].textContent=this.tr('This pathway is drawn for learning. Its location and thickness are approximate, not individual measurements.','இது கற்றலுக்கான விளக்கப் பாதை. காட்டப்படும் இடமும் தடிமனும் தோராயமானவை.');
+   this.el['part-ref'].href='https://openstax.org/books/anatomy-and-physiology-2e/pages/13-4-the-peripheral-nervous-system';
+  }else if(ref){
    this.el['part-role'].textContent=this.tr(ref[1],ref[2]);
    this.el['part-ref'].href='https://openstax.org/books/anatomy-and-physiology-2e/pages/'+ref[3];
   }
@@ -364,17 +369,14 @@ class AnatomyStudio {
   const preset=regions[key];
   this.stopTour();this.clearSelection();
   try{
-   const study=this.model==='female'&&!!this.layers.muscles?.group.visible;
-   // In the illustrated view preserve its tissue mode for shoulder and knee close-ups.
-   const muscleAnchor=study?({shoulder:'Deltoid · Right',knee:'Gastrocnemius · Right'})[key]:undefined;
-   const role=muscleAnchor?'muscles':'bones';
-   await this.show(role,true);
-   const ref=this.rows.find(x=>x.layer===role&&x.name===(muscleAnchor||preset.name));
+   await this.show('bones',true);
+   const groupedSpine=this.model==='female'&&key==='spine';
+   const ref=this.rows.find(x=>x.layer==='bones'&&x.name===(groupedSpine?'Spinal column':preset.name));
    if(!ref)throw new Error('Missing region anchor');
-   const anchor=this.layers[role].meshes[ref.id];
+   const anchor=this.layers.bones.meshes[ref.id];
    const box=new T.Box3().setFromObject(anchor);
    const center=box.getCenter(new T.Vector3()).add(new T.Vector3(...preset.offset));
-   if(muscleAnchor&&key==='knee')center.y=box.max.y-.017;
+   if(groupedSpine)center.y=box.min.y+(box.max.y-box.min.y)*.22;
    this.setRegion(key);
    const direction=new T.Vector3(...preset.direction).normalize();
    const distance=preset.radius/Math.tan(T.MathUtils.degToRad(this.camera.fov/2))*Math.max(1,.72/this.camera.aspect);
@@ -475,26 +477,30 @@ class AnatomyStudio {
    this.layers[layer]={group:model.scene,meshes};
    this.scene.add(model.scene);
   }
-  const exclusive=this.model==='female'&&visible;
-  if(exclusive){
-   // Change views only after the replacement parsed, so a failed fetch does not blank the stage.
-   const different=Object.entries(this.layers).some(([key,previous])=>key!==layer&&previous.group.visible);
-   if(different&&this.current?.row.layer!==layer)this.clearSelection();
-   for(const [key,other] of Object.entries(this.layers))if(key!==layer)other.group.visible=false;
-   if(different&&this.home){
-    this.setRegion('');
-    this.bodyBox=new T.Box3().setFromObject(this.layers[layer].group);
-    this.home=this.fullBodyCamera();this.view('reset');
-   }
-  }
   this.layers[layer].group.visible=visible;
   if(!visible&&this.current?.row.layer===layer)this.clearSelection();
-  this.modelText();this.draw();
+  this.updateLayerAppearance();this.modelText();this.draw();
+ }
+ /** Own the female compositing rule without touching geometry or male materials.
+  * Solo views stay solid; overlapping muscles become translucent so deeper anatomy
+  * remains visible. Cached original materials retain the rule during selection.
+  */
+ updateLayerAppearance(){
+  if(this.model!=='female')return;
+  const visible=key=>!!this.layers[key]?.group.visible;
+  for(const [key,opacity] of [['muscles',(visible('bones')||visible('nerves')) ? .32 : 1],['bones',visible('nerves') ? .77 : 1]]){
+   const state=this.layers[key];
+   if(!state)continue;
+   const materials=new Set(Object.values(state.meshes).map(mesh=>this.current?.mesh===mesh?this.current.original:mesh.material));
+   for(const material of materials){
+    if(material.opacity===opacity&&material.transparent===(opacity<1))continue;
+    material.opacity=opacity;material.transparent=opacity<1;material.depthWrite=opacity===1;material.needsUpdate=true;
+   }
+  }
  }
  /** User can combine systems; a failed layer load leaves other systems usable and retryable. */
  async toggle(layer) {
   if(this.loading||this.swapping||!modelAssets[this.model][layer])return;
-  if(this.model==='female'&&this.layers[layer]?.group.visible)return;
   this.stopTour();this.setIsolation(false);
   this.loading=true;
   const visible=!this.layers[layer]?.group.visible;

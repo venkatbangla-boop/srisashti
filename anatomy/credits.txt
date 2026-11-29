@@ -32,3 +32,14 @@ Further changes: selected named meshes, normalized scale, reposed using the sour
 own bony reference points, merged matching groups, recolored and simplified for web display.
 It is never superimposed on the unrelated CT-based skeleton.
 License: https://creativecommons.org/licenses/by/4.0/
+
+Combined female illustration: the displayed skeleton is the matching portion of the
+same CheRa / Draw Practice Lab sculpture, not the BoneHub CT source. Both use CC BY
+4.0. Displayed skeletal parts are relabelled, reposed and simplified. The earlier
+BoneHub CT meshes stay separate and are not superimposed on the combined illustration.
+
+Female nerves: original simplified diagram of 28 named routes (including left and right
+entries), positioned relative to the sculpture's joints. Anatomy reference: OpenStax,
+Anatomy and Physiology 2e, §13.4, https://openstax.org/books/anatomy-and-physiology-2e/pages/13-4-the-peripheral-nervous-system .
+No images or patient data are reproduced; positions, thicknesses and branch coverage
+are illustrative. Not appropriate for measurements, diagnosis or procedure planning.

@@ -68,14 +68,19 @@ export class CanvasAtlas {
      const channel=v=>Math.min(255,Math.round(246*Math.pow(Math.max(0,v*s),.49)));
      this.palette.set(id,'rgb('+[color.r,color.g,color.b].map(channel).join(',')+')');
     }
-    faces.push([screen[a+2]+screen[b+2]+screen[c+2],ax,ay,bx,by,cx,cy,id]);
+    faces.push([screen[a+2]+screen[b+2]+screen[c+2],ax,ay,bx,by,cx,cy,id,mat.opacity]);
    }
   });
   faces.sort((a,b)=>b[0]-a[0]);
   let prev=-1;
-  for(const [,ax,ay,bx,by,cx,cy,id] of faces){
+  for(const [,ax,ay,bx,by,cx,cy,id,opacity] of faces){
    if(prev!==id){ctx.fillStyle=ctx.strokeStyle=this.palette.get(id);prev=id;}
-   ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);ctx.closePath();ctx.fill();ctx.stroke();
+   // Transparent tissues share fill opacity with WebGL. Avoid a second blend
+   // along each triangle edge, which would expose the internal tessellation.
+   ctx.globalAlpha=opacity;
+   ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);ctx.closePath();ctx.fill();
+   if(opacity===1)ctx.stroke();
   }
+  ctx.globalAlpha=1;
  }
 }

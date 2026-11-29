@@ -27,3 +27,16 @@ Scope: anatomy/index.html, studio.js, studio.css, credits.txt, female model asse
   Female nerve availability is unchanged. Male tissue toggles remain independent.
 - Verify both GLB variants, exact ID matching, camera framing, repeated subject/tissue switching
   and narrow viewport. Roll back the viewer patch by reverting one commit.
+
+## Combined female reference layers
+- Keep female and male controls equivalent: independently toggle any combination of bones,
+  muscles and nerves. In the female study only, make muscles translucent when combined,
+  and reduce bone opacity when nerves are on, so structures behind them stay legible.
+- Use the same source sculpture and the same pose anchors for female bones and muscles.
+  Preserve the separate CT geometry without mixing sources in one coordinate frame.
+  New female nerve paths are diagrammatic, referenced to OpenStax, with permanent disclosure.
+- Scope: anatomy/index.html, studio.js, canvas-atlas.js, credits.txt, female-study-bones
+  and female-nerves packages (full/lite/catalog), and this blueprint. No male geometry,
+  existing muscle assets, homepage, booking, Exercise, service worker or vendor changes.
+- Verify asset ID parity, all seven non-empty tissue combinations, solo and mixed appearance,
+  localization and late load recovery. Revert one commit if necessary.
