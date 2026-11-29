@@ -1,4 +1,4 @@
-const CACHE_NAME = "sri-sashti-v64-logo-playback";
+const CACHE_NAME = "sri-sashti-v65-approved-runner-loop";
 const ASSETS = [
   "/",
   "/index.html",
