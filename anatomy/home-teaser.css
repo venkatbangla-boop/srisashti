@@ -1,0 +1,10 @@
+/* Scoped to the new static teaser; no viewer code or model is loaded on Home. */
+.anatomy-teaser{display:grid;grid-template-columns:1.13fr 1fr;align-items:center;overflow:hidden;width:min(calc(100% - 32px),1150px);margin:clamp(28px,5vw,65px) auto;padding:0!important;gap:0;border:1px solid #637568;border-radius:22px;background:#15231b;color:#f7f5ec}
+.anatomy-teaser-art img{display:block;width:100%;height:auto;object-fit:contain}
+.anatomy-teaser-copy{padding:clamp(20px,4vw,52px)}
+.anatomy-teaser-copy span{font-size:.88rem;color:#eac992;font-weight:760}
+.anatomy-teaser-copy h2{margin:7px 0 10px;color:#fff9eb;font:500 clamp(1.65rem,3.9vw,3.25rem)/1.13 Georgia,serif}
+.anatomy-teaser-copy p{color:#d6e1d7;margin:0 0 16px}
+.anatomy-teaser-copy a{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;background:#f1e5c6;color:#233226;border-radius:8px;text-decoration:none;font-weight:760}
+.anatomy-teaser-copy a:focus-visible{outline:2px solid #f0cf97;outline-offset:4px}
+@media(max-width:690px){.anatomy-teaser{grid-template-columns:1fr;max-width:500px}.anatomy-teaser-copy{padding-top:14px}.anatomy-teaser-art img{aspect-ratio:900/505}}

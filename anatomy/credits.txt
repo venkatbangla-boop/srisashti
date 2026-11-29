@@ -1,0 +1,12 @@
+Anatomy Studio — adult male reference preview
+Source geometry: Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0
+https://github.com/Z-Anatomy/Models-of-human-anatomy
+Gauthier Kervyn (design, 3D, anatomy), Marcin Zielinski (Blender add-on), Lluis Vinent (Unity development), and project contributors.
+Based on BodyParts3D, © The Database Center for Life Science, Kousaku Okubo. Upstream attribution: BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+The upstream Z-Anatomy template also credits Cranial Nerves and Foramina by University of Dundee, CAHID, CC BY 4.0.
+Changes: selected and relabeled geometry; removed annotations, helper meshes, unneeded systems and some regions; assigned new materials; reduced tessellation for the web; added viewport lighting and interactive selection.
+The derivative geometry, including GLB and Blender scene, is offered under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Upstream package: Z-Anatomy.zip; SHA-256 e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736.
+Viewer library: three.js r180, MIT, see vendor/LICENSE.
+Educational only; not a complete atlas or validated clinical model.

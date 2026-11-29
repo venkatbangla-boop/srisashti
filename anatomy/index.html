@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Explore bones, muscles and selected peripheral nerves in the Sri Sashti educational 3D anatomy studio.">
+<title>3D Anatomy Studio | Sri Sashti Physiotherapy Clinic</title>
+<link rel="stylesheet" href="studio.css?v=1">
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js"}}</script>
+</head>
+<body>
+<header class="bar">
+  <a href="../" class="brand home-return" data-ta-aria="Sri Sashti முகப்புக்குத் திரும்பு" aria-label="Back to Sri Sashti homepage"><svg class="emblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 7v22M7 18h22M18 7l6 11-6 11-6-11z" /></svg><span>Sri Sashti <small>Physiotherapy Clinic</small></span></a>
+  <button type="button" id="lang" class="lang" aria-label="Switch language">தமிழ்</button>
+</header>
+<main>
+<div class="layout">
+<section class="stage" id="viewer" aria-label="Interactive 3D model">
+  <div id="viewport"><p id="status" role="status" data-ta="எலும்புக்கூடு ஏற்றப்படுகிறது…">Loading the skeleton…</p></div>
+  <div class="stage-head">
+    <div class="title-stack"><p class="eyebrow" data-ta="வயது வந்த ஆண் மாதிரி">ADULT MALE ATLAS</p><h1 data-ta="மனித உடலமைப்பு">3D Anatomy Studio</h1><span id="view-state">FRONT VIEW</span></div>
+    <div class="stage-top-actions"><button id="tour" type="button" aria-pressed="false" data-ta="சுற்றிப் பார்">Studio orbit</button>
+    <button class="icon" id="expand" type="button" aria-label="Expand viewer" title="Expand viewer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button></div>
+  </div>
+  <div class="zoom-rail" aria-label="Zoom controls">
+    <button class="icon" type="button" data-view="in" aria-label="Zoom in">+</button>
+    <button class="icon" type="button" data-view="out" aria-label="Zoom out">−</button>
+    <button class="icon" type="button" data-view="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.7 5M4 5v6h6"/></svg></button>
+  </div>
+  <section class="selection" id="details" aria-labelledby="part-name" hidden>
+    <button class="icon close-details" id="close-details" type="button" aria-label="Close structure details" title="Close details">×</button>
+    <p class="eyebrow" id="part-layer">STRUCTURE DETAIL</p>
+    <h2 id="part-name" aria-live="polite">Select a structure</h2>
+    <p id="part-info" class="muted"></p>
+    <details id="part-more" hidden><summary data-ta="மேலும் அறிய">Learn more</summary><p id="part-role" class="muted"></p><a id="part-ref" target="_blank" rel="noopener noreferrer" data-ta="உடலமைப்பு ஆதாரம்">Anatomy reference</a></details>
+    <div class="detail-actions"><button id="focus" type="button" data-ta="அருகில் பார்">Zoom to structure</button><button id="isolate" type="button" aria-pressed="false" data-ta="தனியாகப் பார்">Isolate</button></div>
+  </section>
+  <div class="stage-dock">
+    <div class="region-dock" aria-label="Quick views" data-ta-aria="உடல் பகுதிகள்">
+      <button type="button" data-region="shoulder" data-ta="தோள்">Shoulder</button>
+      <button type="button" data-region="spine" data-ta="முதுகெலும்பு">Spine</button>
+      <button type="button" data-region="knee" data-ta="முழங்கால்">Knee</button>
+    </div>
+    <div class="stage-controls" aria-label="View angles">
+      <button type="button" data-view="front" data-ta="முன்புறம்">Front</button>
+      <button type="button" data-view="back" data-ta="பின்புறம்">Back</button>
+      <button type="button" data-view="side" data-ta="பக்கவாட்டு">Side</button>
+      <button type="button" id="open-search" aria-label="Find a structure"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button>
+    </div>
+    <div class="switches" aria-label="Tissue layers">
+      <button type="button" data-layer="bones" aria-pressed="true"><i></i><span data-ta="எலும்புகள்">Bones</span></button>
+      <button type="button" data-layer="muscles" aria-pressed="false"><i></i><span data-ta="தசைகள்">Muscles</span></button>
+      <button type="button" data-layer="nerves" aria-pressed="false"><i></i><span data-ta="நரம்புகள்">Nerves</span></button>
+    </div>
+  </div>
+</section>
+<aside class="study" aria-label="Anatomy search and instructions">
+  <section class="instructions">
+    <p class="eyebrow" data-ta="மாதிரியை ஆராயுங்கள்">EXPLORE THE MODEL</p>
+    <h2 data-ta="அருகில் பாருங்கள்">Look closer.</h2>
+    <p class="muted" data-ta="திருப்ப இழுக்கவும். பெரிதாக்க இரண்டு விரல்களை விரிக்கவும். ஒரு பகுதியைத் தொட்டால் அதன் தகவல் தெரியும்.">Drag to rotate, pinch to zoom and tap a structure. Pick a region for a close-up.</p>
+    <span id="graphics-mode" hidden>Lite graphics</span>
+  </section>
+  <section class="lookup" aria-label="Find a structure">
+    <label for="lookup" data-ta="உடல் பகுதியைத் தேடுங்கள்">Find a structure</label>
+    <input id="lookup" type="search" placeholder="Femur, deltoid, sciatic nerve…" data-ta-placeholder="தொடை எலும்பு, தோள், சயாட்டிக் நரம்பு…" autocomplete="off">
+    <p id="count" class="muted" aria-live="polite"></p>
+    <ul id="results"></ul>
+  </section>
+</aside>
+</div>
+<footer><p data-ta="கல்விக்காகத் தேர்ந்தெடுத்த உடல் பகுதிகள் மட்டுமே. நோய் கண்டறிதல் அல்லது சிகிச்சைக்கான கருவி அல்ல.">Selected structures for education only, not a diagnostic or treatment tool.</p>
+<details><summary>Sources and coverage</summary><p>Model adapted from <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy, the libre 3D atlas of anatomy</a> (Gauthier Kervyn, Marcin Zielinski and contributors), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, based on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">BodyParts3D</a>, © The Database Center for Life Science / Kousaku Okubo. See <a href="./credits.txt">credits and changes</a>.</p><p>Included: skeletal anatomy, selected skeletal muscles, and selected peripheral nerves. Not a complete atlas: no dedicated vasculature, cartilage, internal organs, skin, brain or complete spinal cord. Fine branches and selected ear and pelvic anatomy are omitted. No clinical validation.</p><p id="inventory"></p></details></footer>
+</main><script type="module" src="studio.js?v=1"></script>
+</body></html>

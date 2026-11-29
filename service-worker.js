@@ -1,4 +1,4 @@
-const CACHE_NAME = "sri-sashti-v62-womens-health-image-fix";
+const CACHE_NAME = "sri-sashti-v63-anatomy-link";
 const ASSETS = [
   "/",
   "/index.html",
@@ -91,7 +91,11 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
-  if (new URL(event.request.url).origin !== self.location.origin) return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  // The optional atlas assets should load on demand, never enter the clinic offline cache,
+  // and never receive a cached HTML fallback in place of a missing model.
+  if (url.pathname === "/anatomy" || url.pathname.startsWith("/anatomy/")) return;
   event.respondWith(
     caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
       if (!response.ok) return response;
