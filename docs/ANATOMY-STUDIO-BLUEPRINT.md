@@ -40,3 +40,10 @@ Scope: anatomy/index.html, studio.js, studio.css, credits.txt, female model asse
   existing muscle assets, homepage, booking, Exercise, service worker or vendor changes.
 - Verify asset ID parity, all seven non-empty tissue combinations, solo and mixed appearance,
   localization and late load recovery. Revert one commit if necessary.
+
+## Shared visual finish
+- Apply the existing female study's ivory, terracotta and gold material colors and matte
+  finish to the male display. Both now share the same combined opacity and opaque solo
+  views. This is presentation only: original mesh files and selectable labels are untouched.
+- Scope: viewer script, script cache revision and this blueprint. Female rendering,
+  clinic routes and the source attribution do not change.

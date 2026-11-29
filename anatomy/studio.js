@@ -33,6 +33,13 @@ const modelAssets = Object.freeze({
  female:Object.freeze({bones:'female-study-bones',muscles:'female-muscles',nerves:'female-nerves'})
 });
 const assetRevision='layers-4';
+// Linear glTF factors from the approved female model (identical in full and Lite).
+// Apply them as a display finish to male assets, without changing anatomical geometry.
+const studioFinish=Object.freeze({
+ bones:Object.freeze([.70,.58,.43,.60]),
+ muscles:Object.freeze([.50,.105,.078,.64]),
+ nerves:Object.freeze([.94,.54,.055,.60])
+});
 const notes = [
  ['femur','The thigh bone, connecting the hip to the knee.'],
  ['patella','The kneecap, located in front of the knee joint.'],
@@ -474,6 +481,7 @@ class AnatomyStudio {
     if(o.isMesh && byId.has(o.name)){meshes[o.name]=o;o.userData.row=byId.get(o.name);}
    });
    if(Object.keys(meshes).length!==byId.size) throw new Error('Model index mismatch: '+layer);
+   if(this.model==='male')this.applyStudioFinish(layer,meshes);
    this.layers[layer]={group:model.scene,meshes};
    this.scene.add(model.scene);
   }
@@ -481,12 +489,21 @@ class AnatomyStudio {
   if(!visible&&this.current?.row.layer===layer)this.clearSelection();
   this.updateLayerAppearance();this.modelText();this.draw();
  }
- /** Own the female compositing rule without touching geometry or male materials.
-  * Solo views stay solid; overlapping muscles become translucent so deeper anatomy
-  * remains visible. Cached original materials retain the rule during selection.
+ /** Apply the approved matte look to a newly loaded male tissue layer.
+  * These materials belong to this GLB instance; colors and texture data in the source
+  * files are untouched. Apply before adding meshes to the scene to avoid a color flash.
+  */
+ applyStudioFinish(layer,meshes){
+  const [r,g,b,roughness]=studioFinish[layer];
+  for(const material of new Set(Object.values(meshes).map(mesh=>mesh.material))){
+   material.color.setRGB(r,g,b);
+   material.roughness=roughness;
+  }
+ }
+ /** Share the combined-layer opacity rule between the two models.
+  * Solo views stay solid; selection preserves and restores the underlying material.
   */
  updateLayerAppearance(){
-  if(this.model!=='female')return;
   const visible=key=>!!this.layers[key]?.group.visible;
   for(const [key,opacity] of [['muscles',(visible('bones')||visible('nerves')) ? .32 : 1],['bones',visible('nerves') ? .77 : 1]]){
    const state=this.layers[key];
