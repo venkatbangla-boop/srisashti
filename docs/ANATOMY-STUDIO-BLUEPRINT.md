@@ -6,3 +6,10 @@ The homepage gets a single below-treatments poster and a navigation link. It doe
 - Verified file scopes: index.html (two menu entries, one section and stylesheet link), service-worker.js (offline boundary/cache revision), anatomy/index.html, anatomy/studio.css, anatomy/home-teaser.css, anatomy/studio.js, anatomy/canvas-atlas.js, anatomy/models/, anatomy/vendor/, anatomy/credits.txt, anatomy/poster.webp, and this plan. No clinic JS, booking links, analytics, gallery, branch, SEO, build workflow or URL rewrite changes.
 - Verify build, intact baseline page text and booking/WhatsApp, mobile canvas/orbit/reset/region/isolate and language, media CC attribution and permission-safe source links, same-host paths and first-party Pages deployment. Roll back with a single revert of the integration commit, without rewriting history. Cache version follows release.
 - Sources: https://www.visiblebody.com/blog/how-to-use-visible-body-to-lecture-in-3d and https://3d4medical.com/updates. Original model attribution included in the viewer.
+
+## Viewer refinement and independent female model
+Scope: anatomy/index.html, studio.js, studio.css, credits.txt, female model assets, and this document. Clinic Home, appointments, service worker and existing male assets remain byte-for-byte unchanged.
+- Female skeleton uses 143 real Visible Human Female labels from the BoneHub educational atlas (CT-based). Same source coordinates after centering, millimeter-to-meter conversion and mesh simplification. Do not reuse male muscles/nerves. Both models use the same viewer and explicit coverage labels.
+- Replace automatic overlay with a compact dock below the model and a separate optional detail view; preserve 44 px touch controls rather than shrinking text.
+- Search and focus stop creating camera shots deep inside bones. Preserve the selected identity, use compatible rendering for low graphics devices, and test repeated scene switching, region and isolate/restore.
+- Female source: https://bonehub.github.io/Educational-Atlas/ and https://doi.org/10.57967/hf/10464 (CC BY 4.0). Male source and license stay separate.

@@ -10,3 +10,11 @@ The derivative geometry, including GLB and Blender scene, is offered under CC BY
 Upstream package: Z-Anatomy.zip; SHA-256 e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736.
 Viewer library: three.js r180, MIT, see vendor/LICENSE.
 Educational only; not a complete atlas or validated clinical model.
+
+Adult female skeletal source (separate from the male model above):
+Seyed Hamidreza Alavi & Malte Asseln, Visible Human Full-Skeleton 3D Bone Models, BoneHub / University of Twente.
+https://doi.org/10.57967/hf/10464 | https://bonehub.github.io/Educational-Atlas/
+Educational-Atlas c315569199186c94e72e4bc509cd0110eb3b78e6; source manifest revision 53bd62452ae3fc34ba0fa6188517cd8ca9bf4a10.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Original reference: Andreassen et al., Scientific Data 10, 34 (2023), https://doi.org/10.1038/s41597-022-01905-2
+Changes: recentered, scaled from mm to meters, simplified two display resolutions, assigned materials and readable labels. No male geometry used. Educational model of one adult subject, not a comprehensive female atlas.

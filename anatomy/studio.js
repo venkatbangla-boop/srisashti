@@ -74,6 +74,9 @@ class AnatomyStudio {
   this.buttons=Array.from(doc.querySelectorAll('[data-layer]'));
   this.layers={};
   this.rows=[];
+  this.model='male';
+  this.modelCache={};
+  this.modelButtons=Array.from(doc.querySelectorAll('[data-model]'));
   this.current=null;
   this.region='';
   this.tourFrame=0;
@@ -83,7 +86,7 @@ class AnatomyStudio {
   this.ray=new T.Raycaster();
   this.lightSelect=new T.MeshStandardMaterial({color:0x82e6d7,roughness:.42,emissive:0x12453d});
   this.hit=new T.Vector3();
-  this.el=Object.fromEntries(['lookup','results','count','part-name','part-info','part-layer','view-state','focus','inventory','expand','details','close-details','graphics-mode','open-search','isolate','lang','tour','part-more','part-role','part-ref'].map(id=>[id,doc.getElementById(id)]));
+  this.el=Object.fromEntries(['lookup','results','count','part-name','part-info','part-layer','view-state','focus','inventory','expand','details','close-details','graphics-mode','open-search','isolate','lang','tour','part-more','part-role','part-ref','model-caption','model-coverage','show-info','info-dialog','info-title','close-info','model-switch','bar-model-slot','immersive-model-slot'].map(id=>[id,doc.getElementById(id)]));
  }
  /** Bind the browser controls, populate searchable source terms, then load the initial scene. */
  async start() {
@@ -91,6 +94,9 @@ class AnatomyStudio {
   this.localize(preferred==='ta'?'ta':'en');
   this.el.lang.addEventListener('click',()=>this.localize(this.language==='ta'?'en':'ta'));
   this.el.tour.addEventListener('click',()=>this.tourFrame?this.stopTour():this.playTour());
+  this.modelButtons.forEach(b=>b.addEventListener('click',()=>this.switchModel(b.dataset.model)));
+  this.el['show-info'].addEventListener('click',()=>{if(this.current&&!this.el['info-dialog'].open)this.el['info-dialog'].showModal();});
+  this.el['close-info'].addEventListener('click',()=>this.el['info-dialog'].close());
   this.el.isolate.addEventListener('click',()=>this.setIsolation(!this.isolated));
   this.doc.querySelectorAll('[data-region]').forEach(b=>b.addEventListener('click',()=>this.regionView(b.dataset.region)));
   this.buttons.forEach(b=>{b.disabled=true;b.addEventListener('click',()=>this.toggle(b.dataset.layer));});
@@ -98,9 +104,7 @@ class AnatomyStudio {
   this.el.lookup.addEventListener('input',()=>this.list());
   this.el.focus.addEventListener('click',()=>{
    if(!this.current)return;
-   this.frame(this.current.mesh);
-   // Leave the mobile canvas clear for close inspection; tap the mesh to bring details back.
-   if(matchMedia('(max-width:850px)').matches)this.el.details.hidden=true;
+   this.frame(this.current.mesh,{tight:!!this.isolated,front:!this.isolated});
   });
   this.el['close-details'].addEventListener('click',()=>this.clearSelection());
   this.el.expand.addEventListener('click',()=>this.toggleExpanded());
@@ -110,22 +114,9 @@ class AnatomyStudio {
    if(e.key==='Escape'&&this.viewer.classList.contains('is-expanded'))this.setExpanded(false);
   });
   try {
-   const files=await Promise.all(Object.keys(labels).map(async layer=>{
-    const res=await fetch('./models/'+layer+'.json');
-    if(!res.ok) throw new Error(layer+' metadata '+res.status);
-    return res.json();
-   }));
-   this.rows=files.flatMap(x=>x.objects).sort((a,b)=>a.name.localeCompare(b.name));
-   this.el.inventory.textContent=files.map(x=>x.objects.length+' '+x.layer+' entries').join(' · ');
-   this.list();
    this.setup();
-   const b=this.buttons[0];
-   await this.show(b.dataset.layer,true);
-   this.bodyBox=new T.Box3().setFromObject(this.layers.bones.group);
-   this.home=this.fullBodyCamera();
-   this.view('reset');
-   this.buttons.forEach(b=>b.disabled=false);
-   this.status.hidden=true;
+   const requested=new URLSearchParams(location.search).get('model')==='female'?'female':'male';
+   await this.switchModel(requested);
   } catch(err) {
    console.error(err);
    this.status.textContent=this.tr('The model could not load. Reload to try again.','மாதிரியைத் திறக்க முடியவில்லை. மீண்டும் ஏற்றிப் பாருங்கள்.');
@@ -167,6 +158,8 @@ class AnatomyStudio {
    const light=new T.DirectionalLight(color,power); light.position.set(...pos);this.scene.add(light);
   }
   new ResizeObserver(()=>this.resize()).observe(this.stage);
+  const dock=this.doc.querySelector('.stage-dock'),layout=new ResizeObserver(()=>this.measureDock());
+  layout.observe(dock);layout.observe(this.el.details);this.measureDock();
   this.points=new Map();
   let isMulti=false;
   canvas.addEventListener('pointerdown',e=>{
@@ -181,6 +174,13 @@ class AnatomyStudio {
   });
   canvas.addEventListener('pointercancel',e=>this.points.delete(e.pointerId));
   this.resize();
+ }
+ /** Reserve exactly the measured dock and selection heights, including translated labels. */
+ measureDock(){
+  const d=this.doc.querySelector('.stage-dock').getBoundingClientRect();
+  const gap=Math.ceil(this.viewer.getBoundingClientRect().bottom-d.top);
+  this.viewer.style.setProperty('--dock-space',Math.max(52,gap)+'px');
+  this.viewer.style.setProperty('--selection-space',Math.ceil(this.el.details.getBoundingClientRect().height)+'px');
  }
  /** Use layout dimensions and redraw on resize, without a perpetual rendering loop. */
  resize() {
@@ -239,10 +239,74 @@ class AnatomyStudio {
   this.el.expand.setAttribute('aria-label',label);
   this.el.expand.setAttribute('aria-pressed',String(on));
   this.el.expand.title=label;
+  const slot=on?this.el['immersive-model-slot']:this.el['bar-model-slot'];
+  if(this.el['model-switch'].parentElement!==slot)slot.append(this.el['model-switch']);
+ }
+ /** Switch subjects transactionally. The old model stays usable if a new asset fails. */
+ async switchModel(model){
+  if(this.swapping||this.loading||!this.scene||(this.home&&model===this.model))return;
+  this.stopTour();this.clearSelection();this.setRegion('');
+  this.swapping=true;
+  this.modelButtons.forEach(x=>x.disabled=true);
+  this.buttons.forEach(x=>x.disabled=true);
+  this.status.textContent=model==='female'?this.tr('Loading female skeleton…','பெண் எலும்புக்கூடு ஏற்றப்படுகிறது…'):this.tr('Loading male atlas…','ஆண் மாதிரி ஏற்றப்படுகிறது…');
+  this.status.hidden=false;
+  const previous={model:this.model,rows:this.rows,layers:this.layers,box:this.bodyBox,home:this.home};
+  try{
+   const dirs=model==='female'?['female-bones']:Object.keys(labels);
+   let next=this.modelCache[model];
+   if(!next){
+    const records=await Promise.all(dirs.map(async id=>{
+     const r=await fetch('./models/'+id+'.json');
+     if(!r.ok)throw new Error('Model catalog is unavailable: '+id);
+     return r.json();
+    }));
+    next={rows:records.flatMap(x=>x.objects).sort((a,b)=>a.name.localeCompare(b.name)),layers:{}};
+   }
+   this.model=model;this.rows=next.rows;this.layers=next.layers;
+   for(const state of Object.values(this.layers))this.scene.add(state.group);
+   await this.show('bones',true);
+   for(const state of Object.values(previous.layers))if(previous.layers!==this.layers)this.scene.remove(state.group);
+   this.modelCache[model]=next;
+   this.bodyBox=new T.Box3().setFromObject(this.layers.bones.group);
+   this.home=this.fullBodyCamera();
+   this.el.lookup.value='';
+   this.view('reset');
+   this.status.hidden=true;
+   const nextUrl=new URL(location.href);
+   if(model==='female')nextUrl.searchParams.set('model','female');else nextUrl.searchParams.delete('model');
+   try{history.replaceState(null,'',nextUrl);}catch{}
+  }catch(err){
+   console.error(err);
+   if(this.layers!==previous.layers)for(const state of Object.values(this.layers))this.scene.remove(state.group);
+   Object.assign(this,{model:previous.model,rows:previous.rows,layers:previous.layers,bodyBox:previous.box,home:previous.home});
+   for(const state of Object.values(this.layers))this.scene.add(state.group);
+   this.status.textContent=this.tr('Could not load that model. Choose it again to retry.','மாதிரியைத் திறக்க முடியவில்லை. மீண்டும் தேர்வு செய்து பாருங்கள்.');
+   this.status.hidden=false;
+  }finally{
+   this.swapping=false;
+   this.modelButtons.forEach(x=>x.disabled=false);
+   this.modelText();this.list();this.draw();
+  }
+ }
+ /** Explain the coverage difference without pretending that male tissue layers are female. */
+ modelText(){
+  const female=this.model==='female';
+  this.el['model-caption'].textContent=female?this.tr('ADULT FEMALE SKELETON','வயது வந்த பெண் எலும்புக்கூடு'):this.tr('ADULT MALE ATLAS','வயது வந்த ஆண் மாதிரி');
+  this.el['model-coverage'].textContent=female?this.tr('Female reference: bones only.','பெண் மாதிரி: எலும்புகள் மட்டும்.'):'';
+  this.el.inventory.textContent=this.rows.length+this.tr(' named structures in this model.',' பெயரிடப்பட்ட உடல் பகுதிகள்.');
+  this.modelButtons.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.model===this.model)));
+  this.buttons.forEach(b=>{
+   const omitted=female&&b.dataset.layer!=='bones';
+   b.disabled=this.swapping||omitted||!this.home;
+   b.title=omitted?this.tr('Not available in the female model','பெண் மாதிரியில் இல்லை'):'';
+   b.setAttribute('aria-pressed',String(!!this.layers[b.dataset.layer]?.group.visible));
+  });
  }
  /** Request a compressed model on demand. The clinic service worker deliberately skips it. */
  async loadModel(layer) {
-  const url='./models/'+layer+(this.lite?'-lite':'')+'.glb.gz';
+  const file=this.model==='female'?'female-bones':layer;
+  const url='./models/'+file+(this.lite?'-lite':'')+'.glb.gz';
   const res=await fetch(url);
   if(!res.ok||!res.body)throw new Error('Missing model '+layer);
   const decoded=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -262,7 +326,8 @@ class AnatomyStudio {
   this.el.lang.textContent=this.tr('தமிழ்','English');
   this.el.lang.ariaLabel=this.tr('Switch to Tamil','English-க்கு மாற்றவும்');
   this.el.tour.textContent=this.tourFrame?this.tr('Stop orbit','நிறுத்து'):this.tr('Studio orbit','சுற்றிப் பார்');
-  this.el.isolate.textContent=this.isolated?this.tr('Show all','அனைத்தும்') : this.tr('Isolate','தனியாகப் பார்');
+  this.isolationLabel();
+  this.modelText();
   if(this.current)this.detailText();
   this.updateExpandControl();
  }
@@ -274,6 +339,7 @@ class AnatomyStudio {
   const types={bones:'எலும்பு',muscles:'தசை',nerves:'நரம்பு'};
   this.el['part-layer'].textContent=this.tr(labels[row.layer].toUpperCase(),types[row.layer]);
   this.el['part-name'].textContent=row.name;
+  this.el['info-title'].textContent=row.name;
   const note=notes.find(([term])=>row.name.toLowerCase().includes(term));
   const general='Turn the model to see where this structure sits. Use Isolate for a clear view.';
   this.el['part-info'].textContent=this.tr(note?.[1]??general,localized?localized[1]+': '+localized[2]:'இந்தப் பகுதி எங்கு இருக்கிறது என்று சுழற்றிப் பாருங்கள்.');
@@ -286,7 +352,7 @@ class AnatomyStudio {
  }
  /** Focus a known atlas region without triggering treatment suggestions. */
  async regionView(key){
-  if(!this.home)return;
+  if(!this.home||this.swapping||this.loading)return;
   const preset=regions[key];
   this.stopTour();this.clearSelection();this.setRegion(key);
   try{
@@ -311,17 +377,24 @@ class AnatomyStudio {
  setIsolation(state){
   if(state&&this.current&&!this.isolated){
    this.isolated=new Map();
+   this.isolatedView={position:this.camera.position.clone(),target:this.orbit.target.clone()};
    for(const {meshes} of Object.values(this.layers))for(const mesh of Object.values(meshes)){
     this.isolated.set(mesh,mesh.visible);mesh.visible=mesh===this.current.mesh;
    }
-   this.frame(this.current.mesh);
+   this.frame(this.current.mesh,{tight:true,front:true});
   }else if(!state&&this.isolated){
    for(const [mesh,visible] of this.isolated)mesh.visible=visible;
    this.isolated=null;
+   this.camera.position.copy(this.isolatedView.position);
+   this.orbit.target.copy(this.isolatedView.target);
+   this.orbit.update();
   }
-  this.el.isolate.setAttribute('aria-pressed',String(!!this.isolated));
-  this.el.isolate.textContent=this.isolated?this.tr('Show all','அனைத்தும்'):this.tr('Isolate','தனியாகப் பார்');
+  this.isolationLabel();
   if(this.renderer)this.draw();
+ }
+ isolationLabel(){
+  const label=this.isolated?this.tr('Show all structures','அனைத்தையும் பார்'):this.tr('Isolate structure','தனியாகப் பார்');
+  this.el.isolate.setAttribute('aria-pressed',String(!!this.isolated));this.el.isolate.ariaLabel=label;this.el.isolate.title=label;
  }
  /** Start a brief user-initiated studio turn. Do not animate in reduced-motion mode. */
  playTour(){
@@ -358,6 +431,8 @@ class AnatomyStudio {
   if(this.current)this.current.mesh.material=this.current.original;
   this.current=null;
   this.el.details.hidden=true;
+  this.viewer.classList.remove('has-selection');
+  if(this.el['info-dialog'].open)this.el['info-dialog'].close();
   this.draw();
  }
  /** Render only when the view or selection changes; pin the mobile label to the picked surface. */
@@ -392,7 +467,7 @@ class AnatomyStudio {
  }
  /** User can combine systems; a failed layer load leaves other systems usable and retryable. */
  async toggle(layer) {
-  if(this.loading)return;
+  if(this.loading||this.swapping||this.model==='female')return;
   this.stopTour();this.setIsolation(false);
   this.loading=true;
   const visible=!this.layers[layer]?.group.visible;
@@ -417,7 +492,8 @@ class AnatomyStudio {
  /** Select by source term, revealing its layer first if it is hidden. */
  async inspect(row,point) {
   try {
-   if(!this.scene)return;
+   if(!this.scene||this.swapping||this.loading)return;
+   this.stopTour();
    await this.show(row.layer,true);
    const mesh=this.layers[row.layer].meshes[row.id];
    this.setIsolation(false);
@@ -429,7 +505,13 @@ class AnatomyStudio {
    this.tag.textContent=row.name;
    this.detailText();
    this.el.details.hidden=false;
-   if(!point)this.frame(mesh);
+   this.viewer.classList.add('has-selection');
+   this.measureDock();this.resize();
+   if(!point){
+    this.setRegion('');
+    this.el['view-state'].textContent=this.tr('STRUCTURE VIEW','உடல் பகுதி');
+    this.frame(mesh,{front:true});
+   }
    this.draw();
   } catch(e){console.error(e);this.status.textContent='This structure could not be loaded. Try again.';this.status.hidden=false;}
  }
@@ -448,21 +530,22 @@ class AnatomyStudio {
    li.append(btn);this.el.results.append(li);
   }
  }
- /** Fit a bounding sphere for the chosen anatomy without clipping it during rotation. */
- frame(obj) {
+ /** Keep a contextual camera outside neighboring bones; close fit is reserved for isolation. */
+ frame(obj,{tight=false,front=false}={}) {
   const s=new T.Box3().setFromObject(obj).getBoundingSphere(new T.Sphere());
-  const dist=Math.max(.04,s.radius/Math.sin(T.MathUtils.degToRad(this.camera.fov/2))*1.12*Math.max(1,1/this.camera.aspect));
-  const direction=this.home?this.camera.position.clone().sub(this.orbit.target).normalize():new T.Vector3(0,0,1);
+  const radius=tight?Math.max(.020,s.radius):Math.max(.18,s.radius*1.14);
+  const dist=radius/Math.tan(T.MathUtils.degToRad(this.camera.fov/2))*Math.max(1,.68/this.camera.aspect);
+  const direction=front?new T.Vector3(.12,.06,1).normalize():this.camera.position.clone().sub(this.orbit.target).normalize();
   this.orbit.target.copy(s.center);
   this.camera.position.copy(s.center).addScaledVector(direction,dist);
-  this.orbit.update();
-  this.draw();
+  this.orbit.update();this.draw();
  }
  /** Fixed presets are accessible alternatives to free orbit and pinch. */
  view(mode) {
   if(!this.home)return;
   this.stopTour();
   if(mode==='reset'){this.setRegion('');this.clearSelection();}
+  else if(['front','back','side'].includes(mode)){this.setRegion('');this.setIsolation(false);}
   let v=this.camera.position.clone().sub(this.orbit.target);
   switch(mode) {
    case 'reset':this.camera.position.copy(this.home.p);this.orbit.target.copy(this.home.target);break;

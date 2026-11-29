@@ -33,3 +33,28 @@ body.viewer-expanded{overflow:hidden}.model-tag{position:absolute;z-index:2;max-
 @media(max-width:850px){#viewport{inset:88px 0 146px}.selection{bottom:155px}.stage-head .title-stack h1{font-size:clamp(1.35rem,5.4vw,2rem)}.stage-head .title-stack{max-width:63%}.stage-top-actions button#tour{max-width:68px;line-height:1.2}.region-dock{padding:2px}}
 @media(max-height:475px) and (orientation:landscape){#viewport{inset:42px 0 56px}.stage-dock{flex-wrap:wrap;gap:2px}.selection{bottom:62px}.region-dock button,.stage-dock .switches button,.stage-controls button{padding-inline:6px;font-size:.82rem}}
 #part-more{font-size:.89rem;margin-top:7px}#part-more summary{font-weight:650;color:var(--brass)}#part-role{margin:3px 0}
+/* The selection dock reserves real room under the canvas instead of overlaying the body. */
+.stage-dock{inset-inline:9px;gap:4px}
+.dock-row{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.model-switch{display:flex;gap:1px;border:1px solid var(--line);border-radius:12px;padding:2px;background:var(--glass)}
+.model-switch button{background:transparent;border-color:transparent;padding:4px 8px;font-size:.87rem}
+.model-switch button[aria-pressed=true]{background:#334538;color:#fbf4dd;border-color:#6d806c}
+.dock-row .switches{padding:2px;gap:1px}.dock-row .switches button{padding:4px 7px;font-size:.84rem}
+#viewport{inset:78px 0 153px}.stage.has-selection #viewport{bottom:214px}
+.stage .selection{left:50%;bottom:158px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);max-height:none;overflow:visible;margin:0;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 5px 4px 10px;box-shadow:none;background:#121d18;border:1px solid #657563;border-radius:11px}
+.selection-title{min-width:0}.selection .eyebrow{font-size:.66rem;line-height:1.1}.selection h2{font:680 .91rem/1.23 system-ui,sans-serif;margin:2px 0 0;max-width:34ch;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.selection .close-details{position:static;font-size:1.12rem}.selection .detail-actions{margin:0;display:flex;align-items:center;gap:2px;flex:none;flex-wrap:nowrap}.selection .icon{background:transparent;border-color:transparent}.selection .icon:hover,.selection .icon:focus-visible,.selection .icon[aria-pressed=true]{color:var(--brass);border-color:#778b79}.selection .icon svg{width:19px;height:19px}
+#info-dialog{width:min(420px,calc(100% - 26px));padding:17px;border:1px solid #657563;border-radius:16px;background:#17251d;color:var(--ink);max-height:min(80dvh,470px)}#info-dialog::backdrop{background:#08100bc0}.info-head{display:flex;justify-content:space-between;align-items:start;gap:9px;margin-bottom:8px}.info-head h2{font:500 1.55rem/1.12 Georgia,serif}.coverage-note{margin-top:8px;color:var(--muted);font-size:.88rem}
+@media(max-width:850px){#viewport{inset:88px 0 149px}.stage .selection{bottom:150px}.stage.has-selection #viewport{bottom:207px}}
+@media(max-width:350px){.dock-row{gap:2px}.dock-row .switches button{padding:4px 5px}.model-switch button{padding:4px 5px;font-size:.8rem}.dock-row .switches button{font-size:.76rem}.selection h2{font-size:.82rem}}
+@media(max-height:475px) and (orientation:landscape){#viewport{inset:45px 0 56px}.stage.has-selection #viewport{bottom:112px}.stage .selection{bottom:54px}.dock-row{margin-inline:3px}}
+/* Keep model selection separate from the viewport controls on ordinary phones. */
+#bar-model-slot{margin-left:auto}.home-return,.home-return span{min-width:0}.home-return small{white-space:nowrap}
+#immersive-model-slot{position:absolute;z-index:3;top:17px;left:50%;transform:translateX(-50%)}
+#immersive-model-slot:empty{display:none}
+.stage{--dock-space:150px;--selection-space:54px}
+.stage #viewport{bottom:var(--dock-space)}
+.stage.has-selection #viewport{bottom:calc(var(--dock-space) + var(--selection-space) + 9px)}
+.stage .selection{bottom:calc(var(--dock-space) + 4px)}
+@media(max-width:850px){#immersive-model-slot{top:88px}.stage:has(#immersive-model-slot .model-switch) #viewport{top:140px}}
+@media(max-width:365px){.bar{gap:5px;padding-inline:7px}.bar .brand{gap:5px;font-size:.88rem}.home-return small{font-size:.62rem}.bar .lang{min-width:57px;padding-inline:6px}.bar .model-switch button{padding-inline:6px}}
