@@ -47,17 +47,3 @@ Scope: anatomy/index.html, studio.js, studio.css, credits.txt, female model asse
   views. This is presentation only: original mesh files and selectable labels are untouched.
 - Scope: viewer script, script cache revision and this blueprint. Female rendering,
   clinic routes and the source attribution do not change.
-
-## Optional internal-organs studio
-- A separate /anatomy/organs/ route, linked below the existing viewer. The original atlas
-  does not load the new script, meshes or animation. Tissue viewer CSS/JS and geometry remain
-  untouched. Return with the 3D Anatomy Studio link.
-- The aligned HRA v1.10 adult female reference meshes support a ghosted exterior and ten
-  separately fitted BodyParts3D brain and stomach are identified in the credits.
-  organ selections. The heart contains selectable chambers, valves and major vessels.
-  Heartbeat and two-direction circulation overlays are opt-in, illustrated, and pause when
-  the tab is hidden. Neither motion nor flow is diagnostic, recorded, or quantitatively simulated.
-  The exact export group membership and source bounds are recorded in its manifest.
-- Scope: one link in anatomy/index.html, anatomy/organs/ and this blueprint. Preserve legacy
-  model switching, mobile layout, homepage, booking, exercise and service worker. Single
-  revert removes the new route and its link.
