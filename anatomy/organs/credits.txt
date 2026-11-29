@@ -1,0 +1,37 @@
+Human Reference Atlas / HuBMAP, Kristen Browne and Heidi Schlehlein,
+3D Reference Organ Set for Female, v1.10, DOI 10.48539/HBM637.
+https://lod.humanatlas.io/ref-organ/united-female/v1.10
+https://3d.nih.gov/entries/20992
+https://github.com/hubmapconsortium/ccf-3d-reference-object-library
+Source GLB: https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/3d-vh-f-united.glb
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Source collection uses the US National Library of Medicine Visible Human female data,
+with reference models from multiple sources assembled by HRA. It incorporates Allen
+brain segmentation and other fitted reference geometry. Not all surfaces derive from
+direct scans; for example the colon is a fitted reference, not direct imaging.
+Adapted here: selected and grouped source meshes, translated together, simplified for web,
+and recolored using new materials. Specific source mesh names are in models/manifest.json.
+Not a complete atlas, a single-patient scan, or a clinical device.
+
+Original stylized motion and schematic circulation diagrams use OpenStax Anatomy and
+Physiology 2e §19.1 as an anatomy reference:
+https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy
+Pulse scale, timing, path geometry and color are educational choices, not patient data.
+
+Brain surface: BodyParts3D, © The Database Center for Life Science, CC BY 4.0.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+Via OrganUI Brain 3D, commit e2f8c172716d8f4e8db6080b7d23f38fabe3add8.
+https://github.com/organui/brain-3d
+Source is a separate adult reference. Kept gross surface, cerebellum, and brainstem;
+uniformly fitted to the HRA head display, grouped, recolored and reduced for web.
+It is not the brain of the person represented by the exterior body.
+
+Stomach: BodyParts3D, © The Database Center for Life Science, FMA7148 / BP9480 / FJ2564.
+Via MedPath_3D's OBJ-to-GLB conversion, commit a86aa90a35ba5b06b50f6ed93920b81f721072bf.
+https://github.com/freedom12321/MedPath_3D/tree/a86aa90a35ba5b06b50f6ed93920b81f721072bf/public/models
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+This separately sourced stomach is repositioned, uniformly scaled, recolored and
+decimated. The stomach derivative retains CC BY-SA 2.1 Japan:
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+Its displayed placement is a reference fit, not a scan-based registration.

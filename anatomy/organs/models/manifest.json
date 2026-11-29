@@ -1,0 +1,673 @@
+{
+  "body-context": {
+    "group": "context",
+    "nodes": [
+      "VH_F_skin"
+    ],
+    "bounds": [
+      [
+        -0.480847,
+        0.0,
+        -0.163553
+      ],
+      [
+        0.480847,
+        1.657778,
+        0.163553
+      ]
+    ]
+  },
+  "brain-cerebrum": {
+    "group": "brain",
+    "nodes": [
+      "OrganUI / BodyParts3D: left-frontal",
+      "OrganUI / BodyParts3D: right-frontal",
+      "OrganUI / BodyParts3D: left-parietal",
+      "OrganUI / BodyParts3D: right-parietal",
+      "OrganUI / BodyParts3D: left-temporal",
+      "OrganUI / BodyParts3D: right-temporal",
+      "OrganUI / BodyParts3D: left-occipital",
+      "OrganUI / BodyParts3D: right-occipital"
+    ],
+    "bounds": [
+      [
+        -0.064402,
+        1.54367,
+        -0.091983
+      ],
+      [
+        0.063602,
+        1.651508,
+        0.073983
+      ]
+    ]
+  },
+  "brain-cerebellum": {
+    "group": "brain",
+    "nodes": [
+      "OrganUI / BodyParts3D: cerebellum"
+    ],
+    "bounds": [
+      [
+        -0.049641,
+        1.519459,
+        -0.071235
+      ],
+      [
+        0.048589,
+        1.568574,
+        -0.019334
+      ]
+    ]
+  },
+  "brain-stem": {
+    "group": "brain",
+    "nodes": [
+      "OrganUI / BodyParts3D: midbrain",
+      "OrganUI / BodyParts3D: pons",
+      "OrganUI / BodyParts3D: medulla"
+    ],
+    "bounds": [
+      [
+        -0.019971,
+        1.498492,
+        -0.035217
+      ],
+      [
+        0.018934,
+        1.573202,
+        0.006962
+      ]
+    ]
+  },
+  "heart-right-atrium": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_right_cardiac_atrium"
+    ],
+    "bounds": [
+      [
+        -0.028857,
+        1.190476,
+        -0.039801
+      ],
+      [
+        0.021709,
+        1.273935,
+        0.038874
+      ]
+    ]
+  },
+  "heart-right-ventricle": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_right_ventricle"
+    ],
+    "bounds": [
+      [
+        -0.000321,
+        1.181675,
+        -0.00861
+      ],
+      [
+        0.09251,
+        1.29166,
+        0.050408
+      ]
+    ]
+  },
+  "heart-left-atrium": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_left_cardiac_atrium"
+    ],
+    "bounds": [
+      [
+        -0.026229,
+        1.222397,
+        -0.04853
+      ],
+      [
+        0.047864,
+        1.287746,
+        0.006772
+      ]
+    ]
+  },
+  "heart-left-ventricle": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_left_ventricle"
+    ],
+    "bounds": [
+      [
+        0.016428,
+        1.187805,
+        -0.05109
+      ],
+      [
+        0.113685,
+        1.270736,
+        0.036903
+      ]
+    ]
+  },
+  "heart-septum": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_interventricular_septum"
+    ],
+    "bounds": [
+      [
+        0.020475,
+        1.188957,
+        -0.021582
+      ],
+      [
+        0.088674,
+        1.255035,
+        0.038272
+      ]
+    ]
+  },
+  "valve-tricuspid": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_tricuspid_valve"
+    ],
+    "bounds": [
+      [
+        0.001808,
+        1.195337,
+        -0.00639
+      ],
+      [
+        0.032666,
+        1.242242,
+        0.030884
+      ]
+    ]
+  },
+  "valve-pulmonary": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_pulmonary_valve"
+    ],
+    "bounds": [
+      [
+        0.013402,
+        1.262298,
+        0.014985
+      ],
+      [
+        0.038272,
+        1.285696,
+        0.033283
+      ]
+    ]
+  },
+  "valve-mitral": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_mitral_valve"
+    ],
+    "bounds": [
+      [
+        0.019159,
+        1.221528,
+        -0.027696
+      ],
+      [
+        0.046468,
+        1.253351,
+        0.002205
+      ]
+    ]
+  },
+  "valve-aortic": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_aortic_valve"
+    ],
+    "bounds": [
+      [
+        0.006835,
+        1.240504,
+        -0.008346
+      ],
+      [
+        0.031742,
+        1.270799,
+        0.016627
+      ]
+    ]
+  },
+  "vessel-vena-cava": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_superior_vena_cava",
+      "VH_F_inferior_vena_cava_a"
+    ],
+    "bounds": [
+      [
+        -0.037796,
+        1.164324,
+        -0.048594
+      ],
+      [
+        0.011986,
+        1.33771,
+        0.01085
+      ]
+    ]
+  },
+  "vessel-pulmonary-trunk": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_pulmonary_trunk"
+    ],
+    "bounds": [
+      [
+        0.005035,
+        1.265322,
+        -0.020244
+      ],
+      [
+        0.037781,
+        1.30523,
+        0.027808
+      ]
+    ]
+  },
+  "vessel-pulmonary-arteries": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_pulmonary_artery_L",
+      "VH_F_pulmonary_artery_R"
+    ],
+    "bounds": [
+      [
+        -0.041668,
+        1.269618,
+        -0.04674
+      ],
+      [
+        0.056178,
+        1.30899,
+        0.001012
+      ]
+    ]
+  },
+  "vessel-pulmonary-veins": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_pulmonary_vein_L_sup",
+      "VH_F_pulmonary_vein_R_inf",
+      "VH_F_pulmonary_vein_R_sup",
+      "VH_F_pulmonary_vein_L_inf"
+    ],
+    "bounds": [
+      [
+        -0.043928,
+        1.240381,
+        -0.053459
+      ],
+      [
+        0.053068,
+        1.293701,
+        -0.009395
+      ]
+    ]
+  },
+  "vessel-ascending-aorta": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_ascending_aorta"
+    ],
+    "bounds": [
+      [
+        -0.016201,
+        1.247892,
+        -0.008928
+      ],
+      [
+        0.021551,
+        1.31482,
+        0.021665
+      ]
+    ]
+  },
+  "vessel-aortic-arch": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_aortic_arch"
+    ],
+    "bounds": [
+      [
+        -0.011862,
+        1.300915,
+        -0.056245
+      ],
+      [
+        0.037521,
+        1.340979,
+        0.013551
+      ]
+    ]
+  },
+  "vessel-coronary": {
+    "group": "heart",
+    "nodes": [
+      "VH_F_left_anterior_descending_artery",
+      "VH_F_left_circumflex_artery",
+      "VH_F_diagonal_branch_of_left_anterior_descending_artery",
+      "VH_F_left_coronary_artery",
+      "VH_F_left_marginal_branch",
+      "VH_F_left_posterior_descending_branch_of_circumflex_branch_of_left_coronary_artery",
+      "VH_F_posterior_left_ventricular_branch",
+      "VH_F_right_coronary_artery",
+      "VH_F_right_marginal_artery"
+    ],
+    "bounds": [
+      [
+        -0.002217,
+        1.184387,
+        -0.052063
+      ],
+      [
+        0.096886,
+        1.276576,
+        0.043931
+      ]
+    ]
+  },
+  "lung-left": {
+    "group": "lungs",
+    "nodes": [
+      "VH_F_hilum_L",
+      "VH_F_lingula_superior_bronchopulmonary_segment",
+      "VH_F_left_anterior_bronchopulmonary_segment",
+      "VH_F_left_apical_bronchopulmonary_segment",
+      "VH_F_left_posterior_bronchopulmonary_segment",
+      "VH_F_lingula_inferior_bronchopulmonary_segment",
+      "VH_F_left_superior_bronchopulmonary_segment",
+      "VH_F_left_posterior_basal_bronchopulmonary_segment",
+      "VH_F_left_anterior_basal_bronchopulmonary_segment",
+      "VH_F_left_lateral_basal_bronchopulmonary_segment",
+      "VH_F_left_medial_basal_bronchopulmonary_segment"
+    ],
+    "bounds": [
+      [
+        0.015983,
+        1.159686,
+        -0.100906
+      ],
+      [
+        0.126701,
+        1.382722,
+        0.051699
+      ]
+    ]
+  },
+  "lung-right": {
+    "group": "lungs",
+    "nodes": [
+      "VH_F_hilum_R",
+      "VH_F_right_medial_basal_bronchopulmonary_segment",
+      "VH_F_right_posterior_basal_bronchopulmonary_segment",
+      "VH_F_right_anterior_basal_bronchopulmonary_segment",
+      "VH_F_right_lateral_basal_bronchopulmonary_segment",
+      "VH_F_right_superior_bronchopulmonary_segment",
+      "VH_F_hilum_lower_R",
+      "VH_F_right_medial_bronchopulmonary_segment",
+      "VH_F_right_lateral_bronchopulmonary_segmennt",
+      "VH_F_hilum_middle_R",
+      "VH_F_right_anterior_bronchopulmonary_segm",
+      "VH_F_right_apical_bronchopulmonary_segment",
+      "VH_F_right_posterior_bronchopulmonary_segment"
+    ],
+    "bounds": [
+      [
+        -0.124433,
+        1.174484,
+        -0.09955
+      ],
+      [
+        0.006821,
+        1.379978,
+        0.051142
+      ]
+    ]
+  },
+  "trachea": {
+    "group": "lungs",
+    "nodes": [
+      "VH_F_tracheal_cartilage"
+    ],
+    "bounds": [
+      [
+        -0.01562,
+        1.32867,
+        -0.023678
+      ],
+      [
+        0.009003,
+        1.397092,
+        0.028879
+      ]
+    ]
+  },
+  "liver": {
+    "group": "liver",
+    "nodes": [
+      "VH_F_gastric_impression_of_liver",
+      "VH_F_suprarenal_impression_of_liver",
+      "VH_F_renal_impression_of_liver",
+      "VH_F_duodenal_impression_of_liver",
+      "VH_F_esophageal_impression_of_liver",
+      "VH_F_porta_hepatis",
+      "VH_F_colic_impression_of_liver",
+      "VH_F_capsule_of_the_liver",
+      "VH_F_bare_area_of_liver",
+      "VH_F_diaphragmatic_surface_of_liver"
+    ],
+    "bounds": [
+      [
+        -0.128792,
+        1.055138,
+        -0.098327
+      ],
+      [
+        0.118316,
+        1.22511,
+        0.06795
+      ]
+    ]
+  },
+  "gallbladder": {
+    "group": "liver",
+    "nodes": [
+      "VH_F_gallbladder"
+    ],
+    "bounds": [
+      [
+        -0.083216,
+        1.048805,
+        -0.016127
+      ],
+      [
+        -0.042306,
+        1.086731,
+        0.035886
+      ]
+    ]
+  },
+  "kidney-left": {
+    "group": "kidneys",
+    "nodes": [
+      "VH_F_kidney_capsule_L",
+      "VH_F_hilum_of_kidney_L"
+    ],
+    "bounds": [
+      [
+        0.046147,
+        0.968389,
+        -0.083871
+      ],
+      [
+        0.119258,
+        1.093245,
+        -0.006291
+      ]
+    ]
+  },
+  "kidney-right": {
+    "group": "kidneys",
+    "nodes": [
+      "VH_F_kidney_capsule_R",
+      "VH_F_hilum_of_kidney_R"
+    ],
+    "bounds": [
+      [
+        -0.102626,
+        0.991209,
+        -0.078922
+      ],
+      [
+        -0.029235,
+        1.089063,
+        -0.009382
+      ]
+    ]
+  },
+  "small-intestine": {
+    "group": "intestines",
+    "nodes": [
+      "VH_F_duodenum_superior",
+      "VH_F_duodenum_descending",
+      "VH_F_duodenum_ascending",
+      "VH_F_duodenum_horizontal",
+      "VH_F_jejenum",
+      "VH_F_ileum"
+    ],
+    "bounds": [
+      [
+        -0.081038,
+        0.871497,
+        -0.02265
+      ],
+      [
+        0.080533,
+        1.08873,
+        0.077344
+      ]
+    ]
+  },
+  "colon": {
+    "group": "intestines",
+    "nodes": [
+      "VH_F_hepatic_flexure_of_colon",
+      "VH_F_transverse_colon",
+      "VH_F_ascending_colon",
+      "VH_F_vermiform_appendix",
+      "VH_F_descending_colon",
+      "VH_F_caecum",
+      "VH_F_rectum",
+      "VH_F_sigmoid_colon",
+      "VH_F_splenic_flexure_of_colon"
+    ],
+    "bounds": [
+      [
+        -0.120359,
+        0.779331,
+        -0.09099
+      ],
+      [
+        0.122917,
+        1.074278,
+        0.102428
+      ]
+    ]
+  },
+  "stomach": {
+    "group": "stomach",
+    "nodes": [
+      "BodyParts3D FMA7148 / BP9480 / FJ2564: Stomach"
+    ],
+    "bounds": [
+      [
+        -0.004186,
+        1.08176,
+        -0.048365
+      ],
+      [
+        0.118186,
+        1.18824,
+        0.054365
+      ]
+    ]
+  },
+  "pancreas": {
+    "group": "pancreas",
+    "nodes": [
+      "VH_F_tail_of_pancreas",
+      "VH_F_body_of_pancreas",
+      "VH_F_head_of_pancreas",
+      "VH_F_neck_of_pancreas"
+    ],
+    "bounds": [
+      [
+        -0.047859,
+        1.041287,
+        -0.056573
+      ],
+      [
+        0.124172,
+        1.08669,
+        0.0278
+      ]
+    ]
+  },
+  "spleen": {
+    "group": "spleen",
+    "nodes": [
+      "VH_F_gastric_surface_of_spleen",
+      "VH_F_diaphragmatic_surface_of_spleen",
+      "VH_F_colic_surface_of_spleen",
+      "VH_F_hilum_of_spleen",
+      "VH_F_renal_surface_of_spleen"
+    ],
+    "bounds": [
+      [
+        0.04287,
+        1.07816,
+        -0.097677
+      ],
+      [
+        0.13243,
+        1.180475,
+        -0.026736
+      ]
+    ]
+  },
+  "bladder": {
+    "group": "bladder",
+    "nodes": [
+      "VH_F_fundus_of_urinary_bladder_dome",
+      "VH_F_urinary_bladder_neck_smooth_muscle",
+      "VH_F_fundus_of_urinary_bladder_base"
+    ],
+    "bounds": [
+      [
+        -0.034445,
+        0.774619,
+        -0.003768
+      ],
+      [
+        0.017532,
+        0.81884,
+        0.057931
+      ]
+    ]
+  }
+}

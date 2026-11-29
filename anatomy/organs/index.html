@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Explore selected human organs in 3D, isolate the heart and see an educational circulation demonstration.">
+<title>Inside the Human Body | Sri Sashti Anatomy Studio</title>
+<link rel="stylesheet" href="organs.css?v=1">
+<script type="importmap">{"imports":{"three":"../vendor/build/three.module.js"}}</script>
+</head><body>
+<header class="top"><a href="../" class="back">‹ <span data-ta="3D உடலமைப்பு">3D Anatomy Studio</span></a><button id="language" type="button" aria-label="Switch language">தமிழ்</button></header>
+<main>
+<section class="hero"><p class="kicker">SRI SASHTI · ANATOMY STUDIO</p><h1 data-ta="உடலின் உள்ளே">Inside the Human Body</h1><p class="intro" data-ta="உறுப்புகளை உடலுக்குள் பாருங்கள் அல்லது தனியாகத் தேர்வு செய்து பெரிதாக்குங்கள்.">Explore the organs in place, or select one for a closer look.</p></section>
+<div class="workspace">
+<section class="viewer" id="viewer" aria-label="Interactive organ viewer">
+ <div class="stage" id="stage"><div class="stamp"><span id="view-label">BODY OVERVIEW</span><p id="model-label" data-ta="வயது வந்த பெண் உடல் மாதிரி">Adult female reference</p></div><p id="status" role="status" data-ta="3D உறுப்புகள் ஏற்றப்படுகின்றன…">Loading the 3D organs…</p><button id="expand" class="expand" type="button" aria-label="Expand viewer" aria-pressed="false">⛶</button></div>
+ <div class="controls" aria-label="View controls">
+  <div class="stack"><button type="button" id="overview" data-ta="முழு உடல்">Body</button><button type="button" id="isolate" aria-pressed="false" data-ta="தனியாகப் பார்">Isolate</button><button type="button" id="outline" aria-pressed="true" data-ta="உடல் வெளிவடிவம்">Body outline</button><button type="button" id="vessels" aria-pressed="true" data-ta="இரத்தக் குழாய்கள்">Vessels</button></div>
+  <div class="stack"><button type="button" id="heartbeat" aria-pressed="false" data-ta="இதயத்துடிப்பு">Heartbeat</button><button type="button" id="flow" aria-pressed="false" data-ta="இரத்த ஓட்டம்">Blood flow</button></div>
+  <div class="stack"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="reset" data-ta="மீட்டமை">Reset view</button></div>
+ </div>
+</section>
+<aside class="rail" aria-label="Organ selector and teaching controls">
+ <section class="block"><p class="kicker" data-ta="உறுப்பைத் தேர்ந்தெடுக்கவும்">SELECT AN ORGAN</p><div id="catalog" class="catalog"></div></section>
+ <section class="block readout" aria-live="polite"><p class="kicker" id="detail-type">BODY OVERVIEW</p><h2 id="detail-title">Watch the organs in place.</h2><p id="detail-text"></p><div id="structures" class="structures" hidden><label for="structure" data-ta="இதயப் பகுதியைத் தேர்ந்தெடுக்கவும்">Focus a heart structure</label><select id="structure"></select></div></section>
+ <section class="block"><p class="kicker" data-ta="இதய இயக்கம்">HEART IN MOTION</p><p class="hint" data-ta="விளக்கத்திற்கான இயக்கம் மட்டுமே. உண்மையான அளவீடு அல்லது நேரடி இதயத்துடிப்பு அல்ல.">Illustrative motion only. Not a recording or a measurement.</p>
+ <div id="flow-legend" hidden><p><i class="blue"></i><span data-ta="குறைந்த ஆக்சிஜன்">Lower oxygen</span> <i class="red"></i><span data-ta="அதிக ஆக்சிஜன்">Higher oxygen</span></p><p data-ta="வலது இதயம் → நுரையீரல் → இடது இதயம் → உடல். நிறங்கள் திசையைக் கற்க உதவுகின்றன.">Right heart → lungs → left heart → body. The colors distinguish the pathways, not the color of blood.</p></div></section>
+</aside>
+</div>
+<footer><p data-ta="கல்விக்கான தேர்ந்தெடுத்த உறுப்புகள் மட்டும். நோய் கண்டறியவோ சிகிச்சை அளிக்கவோ அல்ல.">Selected organs for education only, not for diagnosis or treatment.</p><details><summary data-ta="ஆதாரங்களும் வரம்புகளும்">Sources and coverage</summary><p><a href="https://3d.nih.gov/entries/20992">HuBMAP Human Reference Atlas · Visible Human female reference</a> (CC BY 4.0). The outline and torso organ placement are from HuBMAP. The brain and stomach surfaces are separately fitted <a href="https://github.com/organui/brain-3d">BodyParts3D references</a> (see model credits for individual licenses). Not a single complete scan. <a href="credits.txt">Model credits</a>. Circulation illustration follows <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy">OpenStax §19.1</a>.</p></details></footer>
+</main><script type="module" src="organs.js?v=2"></script></body></html>
