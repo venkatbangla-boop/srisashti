@@ -13,3 +13,17 @@ Scope: anatomy/index.html, studio.js, studio.css, credits.txt, female model asse
 - Replace automatic overlay with a compact dock below the model and a separate optional detail view; preserve 44 px touch controls rather than shrinking text.
 - Search and focus stop creating camera shots deep inside bones. Preserve the selected identity, use compatible rendering for low graphics devices, and test repeated scene switching, region and isolate/restore.
 - Female source: https://bonehub.github.io/Educational-Atlas/ and https://doi.org/10.57967/hf/10464 (CC BY 4.0). Male source and license stay separate.
+
+## T-pose, wider stance, separate muscular study
+- Scope: anatomy/index.html, studio.js, credits.txt, original pose GLBs at both detail levels,
+  new female-muscles manifest and GLBs, and this blueprint. No change to clinic Home, booking,
+  Exercise, service worker, vendor code, viewer CSS, or existing bone/muscle/nerve IDs.
+- Arms are placed horizontally out to both sides, elbows extended, and legs lightly abducted
+  without lengthening bones. The offline exporter keeps non-target bones and all selection IDs.
+  Soft layers are digitally deformed for education; they do not represent measured joint mechanics.
+- Female muscle geometry comes from CheRa's CC BY 4.0 sculpture, through Draw Practice Lab's
+  attributed regrouping and mirroring. It is visually useful but not a scan or a clinically
+  validated model. Female Bones and Muscles are mutually exclusive: different sources, no overlay.
+  Female nerve availability is unchanged. Male tissue toggles remain independent.
+- Verify both GLB variants, exact ID matching, camera framing, repeated subject/tissue switching
+  and narrow viewport. Roll back the viewer patch by reverting one commit.

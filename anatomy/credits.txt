@@ -18,3 +18,17 @@ Educational-Atlas c315569199186c94e72e4bc509cd0110eb3b78e6; source manifest revi
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 Original reference: Andreassen et al., Scientific Data 10, 34 (2023), https://doi.org/10.1038/s41597-022-01905-2
 Changes: recentered, scaled from mm to meters, simplified two display resolutions, assigned materials and readable labels. No male geometry used. Educational model of one adult subject, not a comprehensive female atlas.
+
+Pose update: both skeletons and the male tissue layers are shown in a digitally reposed
+educational stance, with horizontal arms and lightly spaced feet. Geometry alignment
+is a visualization, not an in-vivo measurement or a movement simulation.
+
+Female muscular study: Female Anatomy by CheRa (https://sketchfab.com/3d-models/female-anatomy-by-chera-muscles-132188d5be9b47eabb0e64b378d81603),
+through Draw Practice Lab's CC BY 4.0 adaptation (https://draw.racolw.org/?lang=en&page=female-muscles).
+Source asset: https://draw.racolw.org/models/female-anatomy/female-full-draco.glb
+SHA-256: c467c8ce74fb950884ef368eb47c0da7274364f4934e08568bf7e993f69ae040.
+The upstream study is sculpted, grouped and partly mirrored, not a scan or clinical model.
+Further changes: selected named meshes, normalized scale, reposed using the source illustration's
+own bony reference points, merged matching groups, recolored and simplified for web display.
+It is never superimposed on the unrelated CT-based skeleton.
+License: https://creativecommons.org/licenses/by/4.0/

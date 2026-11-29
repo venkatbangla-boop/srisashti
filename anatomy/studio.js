@@ -27,6 +27,12 @@ const references=[
  [/vertebra/i,'The bones of the spine support the head and trunk; together they also protect the spinal cord.','முதுகெலும்புகள் தலை மற்றும் உடலைத் தாங்கி முதுகுத்தண்டையும் பாதுகாக்கின்றன.','7-3-the-vertebral-column']
 ];
 const labels = {bones:'Bone', muscles:'Muscle', nerves:'Nerve layer'};
+// The female illustration and CT skeleton are different sources; they must never overlay.
+const modelAssets = Object.freeze({
+ male:Object.freeze({bones:'bones',muscles:'muscles',nerves:'nerves'}),
+ female:Object.freeze({bones:'female-bones',muscles:'female-muscles'})
+});
+const assetRevision='pose-3';
 const notes = [
  ['femur','The thigh bone, connecting the hip to the knee.'],
  ['patella','The kneecap, located in front of the knee joint.'],
@@ -253,11 +259,11 @@ class AnatomyStudio {
   this.status.hidden=false;
   const previous={model:this.model,rows:this.rows,layers:this.layers,box:this.bodyBox,home:this.home};
   try{
-   const dirs=model==='female'?['female-bones']:Object.keys(labels);
+   const dirs=Object.values(modelAssets[model]);
    let next=this.modelCache[model];
    if(!next){
     const records=await Promise.all(dirs.map(async id=>{
-     const r=await fetch('./models/'+id+'.json');
+     const r=await fetch('./models/'+id+'.json?v='+assetRevision);
      if(!r.ok)throw new Error('Model catalog is unavailable: '+id);
      return r.json();
     }));
@@ -292,12 +298,13 @@ class AnatomyStudio {
  /** Explain the coverage difference without pretending that male tissue layers are female. */
  modelText(){
   const female=this.model==='female';
-  this.el['model-caption'].textContent=female?this.tr('ADULT FEMALE SKELETON','வயது வந்த பெண் எலும்புக்கூடு'):this.tr('ADULT MALE ATLAS','வயது வந்த ஆண் மாதிரி');
-  this.el['model-coverage'].textContent=female?this.tr('Female reference: bones only.','பெண் மாதிரி: எலும்புகள் மட்டும்.'):'';
+  const illustrated=female&&!!this.layers.muscles?.group.visible;
+  this.el['model-caption'].textContent=female?(illustrated?this.tr('FEMALE MUSCLE STUDY','பெண் தசைகள் விளக்க மாதிரி'):this.tr('ADULT FEMALE SKELETON','வயது வந்த பெண் எலும்புக்கூடு')):this.tr('ADULT MALE ATLAS','வயது வந்த ஆண் மாதிரி');
+  this.el['model-coverage'].textContent=illustrated?this.tr('Illustrated anatomy · separate reference','விளக்க மாதிரி · தனி ஆதாரம்'):'';
   this.el.inventory.textContent=this.rows.length+this.tr(' named structures in this model.',' பெயரிடப்பட்ட உடல் பகுதிகள்.');
   this.modelButtons.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.model===this.model)));
   this.buttons.forEach(b=>{
-   const omitted=female&&b.dataset.layer!=='bones';
+   const omitted=!modelAssets[this.model][b.dataset.layer];
    b.disabled=this.swapping||omitted||!this.home;
    b.title=omitted?this.tr('Not available in the female model','பெண் மாதிரியில் இல்லை'):'';
    b.setAttribute('aria-pressed',String(!!this.layers[b.dataset.layer]?.group.visible));
@@ -305,8 +312,9 @@ class AnatomyStudio {
  }
  /** Request a compressed model on demand. The clinic service worker deliberately skips it. */
  async loadModel(layer) {
-  const file=this.model==='female'?'female-bones':layer;
-  const url='./models/'+file+(this.lite?'-lite':'')+'.glb.gz';
+  const file=modelAssets[this.model][layer];
+  if(!file)throw new Error('Unsupported model layer: '+layer);
+  const url='./models/'+file+(this.lite?'-lite':'')+'.glb.gz?v='+assetRevision;
   const res=await fetch(url);
   if(!res.ok||!res.body)throw new Error('Missing model '+layer);
   const decoded=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -354,13 +362,20 @@ class AnatomyStudio {
  async regionView(key){
   if(!this.home||this.swapping||this.loading)return;
   const preset=regions[key];
-  this.stopTour();this.clearSelection();this.setRegion(key);
+  this.stopTour();this.clearSelection();
   try{
-   await this.show('bones',true);
-   const ref=this.rows.find(x=>x.layer==='bones'&&x.name===preset.name);
+   const study=this.model==='female'&&!!this.layers.muscles?.group.visible;
+   // In the illustrated view preserve its tissue mode for shoulder and knee close-ups.
+   const muscleAnchor=study?({shoulder:'Deltoid · Right',knee:'Gastrocnemius · Right'})[key]:undefined;
+   const role=muscleAnchor?'muscles':'bones';
+   await this.show(role,true);
+   const ref=this.rows.find(x=>x.layer===role&&x.name===(muscleAnchor||preset.name));
    if(!ref)throw new Error('Missing region anchor');
-   const anchor=this.layers.bones.meshes[ref.id];
-   const center=new T.Box3().setFromObject(anchor).getCenter(new T.Vector3()).add(new T.Vector3(...preset.offset));
+   const anchor=this.layers[role].meshes[ref.id];
+   const box=new T.Box3().setFromObject(anchor);
+   const center=box.getCenter(new T.Vector3()).add(new T.Vector3(...preset.offset));
+   if(muscleAnchor&&key==='knee')center.y=box.max.y-.017;
+   this.setRegion(key);
    const direction=new T.Vector3(...preset.direction).normalize();
    const distance=preset.radius/Math.tan(T.MathUtils.degToRad(this.camera.fov/2))*Math.max(1,.72/this.camera.aspect);
    this.orbit.target.copy(center);
@@ -460,14 +475,26 @@ class AnatomyStudio {
    this.layers[layer]={group:model.scene,meshes};
    this.scene.add(model.scene);
   }
+  const exclusive=this.model==='female'&&visible;
+  if(exclusive){
+   // Change views only after the replacement parsed, so a failed fetch does not blank the stage.
+   const different=Object.entries(this.layers).some(([key,previous])=>key!==layer&&previous.group.visible);
+   if(different&&this.current?.row.layer!==layer)this.clearSelection();
+   for(const [key,other] of Object.entries(this.layers))if(key!==layer)other.group.visible=false;
+   if(different&&this.home){
+    this.setRegion('');
+    this.bodyBox=new T.Box3().setFromObject(this.layers[layer].group);
+    this.home=this.fullBodyCamera();this.view('reset');
+   }
+  }
   this.layers[layer].group.visible=visible;
   if(!visible&&this.current?.row.layer===layer)this.clearSelection();
-  this.buttons.find(b=>b.dataset.layer===layer).setAttribute('aria-pressed',String(visible));
-  this.draw();
+  this.modelText();this.draw();
  }
  /** User can combine systems; a failed layer load leaves other systems usable and retryable. */
  async toggle(layer) {
-  if(this.loading||this.swapping||this.model==='female')return;
+  if(this.loading||this.swapping||!modelAssets[this.model][layer])return;
+  if(this.model==='female'&&this.layers[layer]?.group.visible)return;
   this.stopTour();this.setIsolation(false);
   this.loading=true;
   const visible=!this.layers[layer]?.group.visible;
