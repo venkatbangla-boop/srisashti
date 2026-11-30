@@ -6,6 +6,7 @@ import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
 
 // Quick views use verified mesh names, not diagnoses or inferred clinical annotations.
 const regions = {
+ head:{en:'HEAD / SKULL',ta:'தலை / மண்டை ஓடு'},
  shoulder:{name:'Scapula · Right',en:'SHOULDER',ta:'தோள்',radius:.155,offset:[0,.015,.01],direction:[-.53,.12,-.86]},
  spine:{name:'Vertebra L4',en:'LOWER SPINE',ta:'கீழ் முதுகெலும்பு',radius:.174,offset:[0,.075,0],direction:[-.31,.08,-.95]},
  knee:{name:'Patella · Right',en:'KNEE',ta:'முழங்கால்',radius:.177,offset:[0,.015,-.01],direction:[-.25,.02,1]}
@@ -41,6 +42,17 @@ const studioFinish=Object.freeze({
  nerves:Object.freeze([.94,.54,.055,.60])
 });
 const notes = [
+ ['cranium','The upper part of the skull that surrounds and protects the brain.'],
+ ['frontal bone','The skull bone that forms the forehead and the roof of the eye sockets.'],
+ ['parietal bone','One of the paired bones that form the upper sides and roof of the skull.'],
+ ['occipital bone','The bone at the back and base of the skull.'],
+ ['temporal bone','One of the paired bones at the side and base of the skull, around the ear.'],
+ ['zygomatic bone','The cheekbone, which also forms part of the outer eye socket.'],
+ ['maxilla','One of the upper-jaw bones that supports the upper teeth.'],
+ ['rib','Part of the rib cage surrounding the heart and lungs.'],
+ ['metacarpal','One of the bones of the palm between the wrist and fingers.'],
+ ['metatarsal','One of the long bones between the hindfoot and toes.'],
+ ['phalanx','One of the small bones that make up a finger or toe.'],
  ['femur','The thigh bone, connecting the hip to the knee.'],
  ['patella','The kneecap, located in front of the knee joint.'],
  ['tibia','The larger of the two bones of the lower leg.'],
@@ -93,22 +105,29 @@ class AnatomyStudio {
   this.current=null;
   this.region='';
   this.tourFrame=0;
+  this.tourActive=false;
+  this.tourToken=0;
+  this.motionByLayer=new WeakMap();
+  this.motion=null;
+  this.panning=false;
+  this.inspecting=false;
   this.isolated=null;
   this.language='en';
   this.loader=new GLTFLoader();
   this.ray=new T.Raycaster();
   this.lightSelect=new T.MeshStandardMaterial({color:0x82e6d7,roughness:.42,emissive:0x12453d});
   this.hit=new T.Vector3();
-  this.el=Object.fromEntries(['lookup','results','count','part-name','part-info','part-layer','view-state','focus','inventory','expand','details','close-details','graphics-mode','open-search','isolate','lang','tour','part-more','part-role','part-ref','model-caption','model-coverage','show-info','info-dialog','info-title','close-info','model-switch','bar-model-slot','immersive-model-slot'].map(id=>[id,doc.getElementById(id)]));
+  this.el=Object.fromEntries(['lookup','results','count','part-name','part-info','part-layer','view-state','focus','inventory','expand','details','close-details','graphics-mode','open-search','isolate','lang','tour','part-more','part-role','part-ref','model-caption','model-coverage','show-info','info-dialog','info-title','close-info','model-switch','bar-model-slot','immersive-model-slot','pan-toggle','desktop-part-placeholder','desktop-part-content','desktop-part-layer','desktop-part-name','desktop-part-info','desktop-part-role','desktop-part-ref'].map(id=>[id,doc.getElementById(id)]));
  }
  /** Bind the browser controls, populate searchable source terms, then load the initial scene. */
  async start() {
   const preferred=(()=>{try{return localStorage.getItem('ss_lang')}catch{return 'en'}})();
   this.localize(preferred==='ta'?'ta':'en');
   this.el.lang.addEventListener('click',()=>this.localize(this.language==='ta'?'en':'ta'));
-  this.el.tour.addEventListener('click',()=>this.tourFrame?this.stopTour():this.playTour());
+  this.el.tour.addEventListener('click',()=>this.tourActive?this.stopTour():this.playTour());
   this.modelButtons.forEach(b=>b.addEventListener('click',()=>this.switchModel(b.dataset.model)));
   this.el['show-info'].addEventListener('click',()=>{if(this.current&&!this.el['info-dialog'].open)this.el['info-dialog'].showModal();});
+  this.el['pan-toggle'].addEventListener('click',()=>{this.stopTour();this.setPan(!this.panning);});
   this.el['close-info'].addEventListener('click',()=>this.el['info-dialog'].close());
   this.el.isolate.addEventListener('click',()=>this.setIsolation(!this.isolated));
   this.doc.querySelectorAll('[data-region]').forEach(b=>b.addEventListener('click',()=>this.regionView(b.dataset.region)));
@@ -117,6 +136,7 @@ class AnatomyStudio {
   this.el.lookup.addEventListener('input',()=>this.list());
   this.el.focus.addEventListener('click',()=>{
    if(!this.current)return;
+   this.stopTour();
    this.frame(this.current.mesh,{tight:!!this.isolated,front:!this.isolated});
   });
   this.el['close-details'].addEventListener('click',()=>this.clearSelection());
@@ -151,7 +171,7 @@ class AnatomyStudio {
    this.el['graphics-mode'].hidden=false;
   }
   const canvas=this.renderer.domElement;
-  canvas.setAttribute('aria-label','3D anatomy model. Drag to orbit; use view buttons or structure search for keyboard access.');
+  canvas.tabIndex=0;
   this.stage.append(canvas);
   this.tag=this.doc.createElement('span');
   this.tag.className='model-tag';
@@ -162,10 +182,16 @@ class AnatomyStudio {
   this.camera.position.set(0,1,3);
   this.orbit=new OrbitControls(this.camera,canvas);
   this.orbit.enableDamping=false;
+  this.orbit.minDistance=.040;
+  this.orbit.maxDistance=16;
+  this.orbit.zoomToCursor=true;
+  this.orbit.listenToKeyEvents(canvas);
+  canvas.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))this.stopTour();},true);
+  this.setPan(false);
   this.orbit.minPolarAngle=.02;
   this.orbit.maxPolarAngle=Math.PI-.02;
   this.orbit.addEventListener('change',()=>this.draw());
-  this.orbit.addEventListener('start',()=>{this.stopTour();this.el['view-state'].textContent=this.tr('FREE ORBIT','சுழற்சி');});
+  this.orbit.addEventListener('start',()=>{this.stopTour();this.el['view-state'].textContent=this.panning?this.tr('PAN VIEW','காட்சியை நகர்த்து'):this.tr('FREE ORBIT','சுழற்சி');});
   this.scene.add(new T.HemisphereLight(0xfff8e7,0x496457,2.2));
   for (const [color,power,pos] of [[0xffecdd,2.85,[2,4,3]],[0xd7e8ff,1.5,[-2,1,2]],[0xb6e3ce,2.06,[0,3,-3]]]) {
    const light=new T.DirectionalLight(color,power); light.position.set(...pos);this.scene.add(light);
@@ -187,6 +213,20 @@ class AnatomyStudio {
   });
   canvas.addEventListener('pointercancel',e=>this.points.delete(e.pointerId));
   this.resize();
+ }
+ /** Choose how left mouse / one-finger drag behaves. Right-drag and two fingers
+  * continue to pan in either mode; wheel and pinch are always available. */
+ setPan(on){
+  this.panning=on;
+  if(this.orbit){
+   this.orbit.mouseButtons.LEFT=on?T.MOUSE.PAN:T.MOUSE.ROTATE;
+   this.orbit.touches.ONE=on?T.TOUCH.PAN:T.TOUCH.ROTATE;
+   this.orbit.domElement.setAttribute('aria-label',on?
+    this.tr('3D anatomy model. Drag to pan; use Pan to switch back to rotation.','உடல் மாதிரி. நகர்த்த இழுக்கவும்; திருப்ப Pan பொத்தானைப் பயன்படுத்தவும்.'):
+    this.tr('3D anatomy model. Drag to rotate; right-drag or use Pan to move.','உடல் மாதிரி. சுழற்ற இழுக்கவும்; நகர்த்த Pan பொத்தானைப் பயன்படுத்தவும்.'));
+  }
+  this.viewer.classList.toggle('is-panning',on);
+  this.el['pan-toggle'].setAttribute('aria-pressed',String(on));
  }
  /** Reserve exactly the measured dock and selection heights, including translated labels. */
  measureDock(){
@@ -218,9 +258,9 @@ class AnatomyStudio {
   const size=this.bodyBox.getSize(new T.Vector3());
   const target=this.bodyBox.getCenter(new T.Vector3());
   const t=Math.tan(T.MathUtils.degToRad(this.camera.fov/2));
-  const vertical=size.y/(2*t*.88);
-  const horizontal=Math.hypot(size.x,size.z)/(2*t*this.camera.aspect*.92);
-  return {target,p:target.clone().add(new T.Vector3(0,0,Math.max(vertical,horizontal)+size.z*.22))};
+  const vertical=size.y/(2*t*.955);
+  const horizontal=Math.hypot(size.x,size.z)/(2*t*this.camera.aspect*.96);
+  return {target,p:target.clone().add(new T.Vector3(0,0,Math.max(vertical,horizontal)+size.z*.12))};
  }
  /** Use native fullscreen when available; otherwise occupy the complete browser viewport. */
  async toggleExpanded() {
@@ -257,7 +297,7 @@ class AnatomyStudio {
  }
  /** Switch subjects transactionally. The old model stays usable if a new asset fails. */
  async switchModel(model){
-  if(this.swapping||this.loading||!this.scene||(this.home&&model===this.model))return;
+  if(this.swapping||this.loading||this.inspecting||!this.scene||(this.home&&model===this.model))return;
   this.stopTour();this.clearSelection();this.setRegion('');
   this.swapping=true;
   this.modelButtons.forEach(x=>x.disabled=true);
@@ -283,6 +323,8 @@ class AnatomyStudio {
    this.modelCache[model]=next;
    this.bodyBox=new T.Box3().setFromObject(this.layers.bones.group);
    this.home=this.fullBodyCamera();
+   this.orbit.cursor.copy(this.home.target);
+   this.orbit.maxTargetRadius=2.8;
    this.el.lookup.value='';
    this.view('reset');
    this.status.hidden=true;
@@ -341,10 +383,13 @@ class AnatomyStudio {
   }
   this.el.lang.textContent=this.tr('தமிழ்','English');
   this.el.lang.ariaLabel=this.tr('Switch to Tamil','English-க்கு மாற்றவும்');
-  this.el.tour.textContent=this.tourFrame?this.tr('Stop orbit','நிறுத்து'):this.tr('Studio orbit','சுற்றிப் பார்');
+  this.el.tour.textContent=this.tourActive?this.tr('Stop orbit','நிறுத்து'):this.tr('Studio orbit','சுற்றிப் பார்');
   this.isolationLabel();
   this.modelText();
   if(this.current)this.detailText();
+  else if(this.region==='head')this.headDetails();
+  this.list();
+  this.setPan(this.panning);
   this.updateExpandControl();
  }
  /** Present short educational notes separately from the 3D image; always retain the source name. */
@@ -357,8 +402,8 @@ class AnatomyStudio {
   this.el['part-name'].textContent=row.name;
   this.el['info-title'].textContent=row.name;
   const note=notes.find(([term])=>row.name.toLowerCase().includes(term));
-  const general='Turn the model to see where this structure sits. Use Isolate for a clear view.';
-  this.el['part-info'].textContent=this.tr(note?.[1]??general,localized?localized[1]+': '+localized[2]:'இந்தப் பகுதி எங்கு இருக்கிறது என்று சுழற்றிப் பாருங்கள்.');
+  const general=this.modelLocation(row);
+  this.el['part-info'].textContent=this.tr(note?.[1]??general,localized?localized[1]+': '+localized[2]:note?.[1]??general);
   const schematic=this.model==='female'&&row.layer==='nerves';
   const ref=references.find(([rx])=>rx.test(row.name));
   this.el['part-more'].hidden=!ref&&!schematic;
@@ -369,14 +414,70 @@ class AnatomyStudio {
    this.el['part-role'].textContent=this.tr(ref[1],ref[2]);
    this.el['part-ref'].href='https://openstax.org/books/anatomy-and-physiology-2e/pages/'+ref[3];
   }
+   const link=this.el['part-more'].hidden?'':this.el['part-ref'].href;
+  this.writeDetails(this.el['part-layer'].textContent,row.name,this.el['part-info'].textContent,
+   link?this.el['part-role'].textContent:'',link);
+ }
+ /** Describe an unannotated mesh by its approximate location in this model,
+  * explicitly not an anatomical measurement or an invented clinical role. */
+ modelLocation(row){
+  const p=new T.Box3().setFromObject(this.current.mesh).getCenter(new T.Vector3());
+  const body=this.bodyBox;
+  const f=(p.y-body.min.y)/(body.max.y-body.min.y);
+  const band=f>.87?['head or neck','தலை அல்லது கழுத்துப் பகுதி']:
+   f>.62?(Math.abs(p.x)>.19?['arm or hand','கைப் பகுதி']:['upper torso','மேல் உடற்பகுதி']):
+   f>.46?['lower torso or pelvis','கீழ் உடல் அல்லது இடுப்புப் பகுதி']:
+   f>.13?['leg','கால் பகுதி']:['ankle or foot','கணுக்கால் அல்லது பாதப் பகுதி'];
+  const category={bones:['bone structure','எலும்புப் பகுதி'],muscles:['muscle structure','தசைப் பகுதி'],nerves:['nerve pathway','நரம்புப் பாதை']}[row.layer];
+  return this.tr('This '+category[0]+' is shown in the '+band[0]+' of the model.', 'இந்த '+category[1]+' மாதிரியின் '+band[1]+'யில் காட்டப்படுகிறது.');
+ }
+ /** Keep the responsive inspector and mobile dialog synchronized without rewriting source terms. */
+ writeDetails(layer,name,info,role='',link=''){
+  this.el['desktop-part-placeholder'].hidden=!!name;
+  this.el['desktop-part-content'].hidden=!name;
+  for(const [k,val] of Object.entries({layer,name,info,role}))
+   this.el['desktop-part-'+k].textContent=val;
+  this.el['desktop-part-role'].hidden=!role;
+  const ref=this.el['desktop-part-ref'];
+  ref.hidden=!link;
+  if(link)ref.href=link;else ref.removeAttribute('href');
+ }
+ /** Present the semantic Head result consistently across scan-derived and sculpted models. */
+ headDetails(){
+  this.writeDetails(this.tr('BONES','எலும்புகள்'),this.tr('Head / Skull','தலை / மண்டை ஓடு'),
+   this.tr('The skull protects the brain and gives the face its shape. The lower jaw moves when you open your mouth.',
+    'மண்டை ஓடு மூளையைப் பாதுகாத்து முகத்திற்கு வடிவம் அளிக்கிறது. வாயைத் திறக்கும்போது கீழ்த்தாடை நகர்கிறது.'),'',
+   'https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull');
+ }
+ /** Frame the entire head rather than one tiny patch of a named skull bone. */
+ focusHead(){
+  const box=new T.Box3();
+  const skull=/cranium|frontal bone|parietal bone|temporal bone|occipital bone|mandible|zygomatic bone|maxilla|sphenoid|nasal bone/i;
+  for(const mesh of Object.values(this.layers.bones.meshes)) {
+   if(skull.test(mesh.userData.row?.name??''))box.expandByObject(mesh);
+  }
+  if(box.isEmpty())throw new Error('Missing head region');
+  const center=box.getCenter(new T.Vector3());
+  const size=box.getSize(new T.Vector3());
+  const t=Math.tan(T.MathUtils.degToRad(this.camera.fov/2));
+  const fit=Math.max(size.y,size.x/this.camera.aspect)/(2*t*.76)+size.z*.5;
+  this.orbit.target.copy(center);
+  this.camera.position.copy(center).add(new T.Vector3(0,0,fit));
+  this.setPan(true);
+  this.setRegion('head');
+  this.headDetails();
+  this.el['view-state'].textContent=this.tr('HEAD / SKULL','தலை / மண்டை ஓடு');
+  this.orbit.update();
+  this.draw();
  }
  /** Focus a known atlas region without triggering treatment suggestions. */
  async regionView(key){
-  if(!this.home||this.swapping||this.loading)return;
+  if(!this.home||this.swapping||this.loading||this.inspecting||!regions[key])return;
   const preset=regions[key];
   this.stopTour();this.clearSelection();
   try{
    await this.show('bones',true);
+   if(key==='head'){this.focusHead();return;}
    const groupedSpine=this.model==='female'&&key==='spine';
    const ref=this.rows.find(x=>x.layer==='bones'&&x.name===(groupedSpine?'Spinal column':preset.name));
    if(!ref)throw new Error('Missing region anchor');
@@ -389,6 +490,7 @@ class AnatomyStudio {
    const distance=preset.radius/Math.tan(T.MathUtils.degToRad(this.camera.fov/2))*Math.max(1,.72/this.camera.aspect);
    this.orbit.target.copy(center);
    this.camera.position.copy(center).addScaledVector(direction,distance);
+   this.setPan(true);
    this.el['view-state'].textContent=this.tr(preset.en,preset.ta);
    this.orbit.update();this.draw();
   }catch(err){console.error(err);this.setRegion('');}
@@ -420,33 +522,69 @@ class AnatomyStudio {
   const label=this.isolated?this.tr('Show all structures','அனைத்தையும் பார்'):this.tr('Isolate structure','தனியாகப் பார்');
   this.el.isolate.setAttribute('aria-pressed',String(!!this.isolated));this.el.isolate.ariaLabel=label;this.el.isolate.title=label;
  }
- /** Start a brief user-initiated studio turn. Do not animate in reduced-motion mode. */
- playTour(){
-  if(!this.home)return;
+ /** Run the approved clip's poses only on an isolated skeleton. Tissue overlays
+  * remain aligned; on low graphics, combined layers, or load failure keep the original turn. */
+ async playTour(){
+  if(!this.home||this.swapping||this.loading||this.inspecting)return;
   this.view('reset');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-   this.view('side');return;
-  }
-  const start=performance.now(),target=this.home.target.clone(),distance=this.home.p.distanceTo(target);
-  let last=0;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){this.view('side');return;}
+  const model=this.model, layer=this.layers.bones, solo=layer?.group.visible&&!this.layers.muscles?.group.visible&&!this.layers.nerves?.group.visible;
+  const token=++this.tourToken;
+  this.tourActive=true;
   this.el.tour.textContent=this.tr('Stop orbit','நிறுத்து');
   this.el.tour.setAttribute('aria-pressed','true');
   this.el['view-state'].textContent=this.tr('STUDIO ORBIT','ஸ்டூடியோ சுழற்சி');
-  const rotate=now=>{
-   const t=Math.min(1,(now-start)/7200);
-   if(now-last>(this.lite?64:24)||t===1){
-    const ease=t*t*(3-2*t), a=ease*2*Math.PI, pitch=.10*Math.sin(a/2);
-    this.camera.position.copy(target).add(new T.Vector3(Math.sin(a)*distance,pitch*distance,Math.cos(a)*distance));
-    this.orbit.target.copy(target);this.orbit.update();this.draw();last=now;
+  if(solo&&!this.lite){
+   try{
+    let pending=this.motionByLayer.get(layer);
+    if(!pending){
+     pending=import('./studio-motion.js?v=1').then(({StudioMotion})=>StudioMotion.load(layer,model));
+     this.motionByLayer.set(layer,pending);
+    }
+    const motion=await pending;
+    if(token!==this.tourToken)return;
+    this.motion=motion;
+   }catch(error){
+    this.motionByLayer.delete(layer);
+    if(token!==this.tourToken)return;
+    console.warn('Using the standard studio turn:',error);
    }
-   if(t===1){this.stopTour();this.el['view-state'].textContent=this.tr('FRONT VIEW','முன்புறத் தோற்றம்');}
-   else this.tourFrame=requestAnimationFrame(rotate);
+  }
+  if(token!==this.tourToken)return;
+  const start=performance.now(),duration=this.motion?.duration??7.2;
+  const target=this.home.target.clone(),base=this.home.p.distanceTo(target);
+  let last=0;
+  const rotate=now=>{
+   if(token!==this.tourToken)return;
+   const seconds=Math.min(duration,(now-start)/1000),t=seconds/duration;
+   if(now-last>(this.lite?64:30)||t===1){
+    const smooth=t*t*(3-2*t);
+    const a=this.motion?-this.motion.angleAt(seconds):smooth*2*Math.PI;
+    if(this.motion)this.motion.setTime(seconds);
+    const room=this.motion?Math.min(1,seconds/.55,(duration-seconds)/.68):0;
+    const center=target.clone();center.y+=.16*room;
+    const distance=base*(1+.29*room);
+    const pitch=this.motion?0:.10*Math.sin(a/2)*distance;
+    this.camera.position.copy(center).add(new T.Vector3(Math.sin(a)*distance,pitch,Math.cos(a)*distance));
+    this.orbit.target.copy(center);
+    this.camera.lookAt(center);this.draw();last=now;
+   }
+   if(t===1){
+    this.stopTour();
+    this.camera.position.copy(this.home.p);this.orbit.target.copy(this.home.target);
+    this.orbit.update();this.draw();
+    this.el['view-state'].textContent=this.tr('FRONT VIEW','முன்புறத் தோற்றம்');
+   } else this.tourFrame=requestAnimationFrame(rotate);
   };
   this.tourFrame=requestAnimationFrame(rotate);
  }
+ /** Cancel both an awaiting load and an active frame; never leave articulated meshes behind. */
  stopTour(){
+  this.tourToken++;
   if(this.tourFrame)cancelAnimationFrame(this.tourFrame);
-  this.tourFrame=0;this.el.tour.setAttribute('aria-pressed','false');
+  this.tourFrame=0;this.tourActive=false;
+  if(this.motion){this.motion.reset();this.motion=null;this.draw();}
+  this.el.tour.setAttribute('aria-pressed','false');
   this.el.tour.textContent=this.tr('Studio orbit','சுற்றிப் பார்');
  }
  /** Dismiss the sheet and remove the highlight without changing the camera position. */
@@ -455,6 +593,7 @@ class AnatomyStudio {
   if(this.current)this.current.mesh.material=this.current.original;
   this.current=null;
   this.el.details.hidden=true;
+  this.writeDetails('','','');
   this.viewer.classList.remove('has-selection');
   if(this.el['info-dialog'].open)this.el['info-dialog'].close();
   this.draw();
@@ -517,7 +656,7 @@ class AnatomyStudio {
  }
  /** User can combine systems; a failed layer load leaves other systems usable and retryable. */
  async toggle(layer) {
-  if(this.loading||this.swapping||!modelAssets[this.model][layer])return;
+  if(this.loading||this.swapping||this.inspecting||!modelAssets[this.model][layer])return;
   this.stopTour();this.setIsolation(false);
   this.loading=true;
   const visible=!this.layers[layer]?.group.visible;
@@ -541,14 +680,17 @@ class AnatomyStudio {
  }
  /** Select by source term, revealing its layer first if it is hidden. */
  async inspect(row,point) {
+  if(!this.scene||this.swapping||this.loading||this.inspecting)return;
+  this.inspecting=true;
   try {
-   if(!this.scene||this.swapping||this.loading)return;
    this.stopTour();
    await this.show(row.layer,true);
    const mesh=this.layers[row.layer].meshes[row.id];
    this.setIsolation(false);
    if(this.current) this.current.mesh.material=this.current.original;
    this.current={mesh,original:mesh.material,row};
+   this.setRegion('');
+   this.status.hidden=true;
    this.el['part-more'].open=false;
    mesh.material=this.lightSelect;
    this.hit.copy(point||new T.Box3().setFromObject(mesh).getCenter(new T.Vector3()));
@@ -564,38 +706,49 @@ class AnatomyStudio {
    }
    this.draw();
   } catch(e){console.error(e);this.status.textContent='This structure could not be loaded. Try again.';this.status.hidden=false;}
+  finally{this.inspecting=false;}
  }
  /** Keep the list small on mobile; the input can search all source records. */
  list() {
   const q=this.el.lookup.value.trim().toLowerCase();
+  const headMatch=!q||/^(hea?d?|sk(u(l(l)?)?)?|cranium|தலை|மண்டை( ஓடு)?)$/i.test(q);
   const matches=q?this.rows.filter(r=>{
    const words=r.name.toLowerCase()+' '+(landmarkNames.find(([rx])=>rx.test(r.name))?.[1]||'');
    return q.split(/\s+/).every(t=>words.includes(t));
   }):this.rows.filter(r=>/^(Femur|Deltoid|Sciatic nerve|Patella|Median nerve)\b/i.test(r.name));
   this.el.count.textContent=q?(matches.length+' matches'+(matches.length>32?' · refine to see more':'')):this.rows.length+' named entries · try a landmark below';
   this.el.results.replaceChildren();
+  if(headMatch){
+   const li=this.doc.createElement('li'),button=this.doc.createElement('button');
+   button.type='button';button.textContent=this.tr('Head / Skull','தலை / மண்டை ஓடு');
+   button.addEventListener('click',()=>{this.regionView('head');if(matchMedia('(max-width:860px)').matches)this.viewer.scrollIntoView({block:'start'});});
+   li.append(button);this.el.results.append(li);
+   if(q)this.el.count.textContent=this.tr((matches.length+1)+' matches','தேடல் முடிவுகள்: '+(matches.length+1));
+  }
   for(const row of matches.slice(0,32)){
    const li=this.doc.createElement('li');const btn=this.doc.createElement('button');
-   btn.type='button';btn.textContent=row.name;btn.addEventListener('click',()=>{this.inspect(row);if(matchMedia('(max-width:850px)').matches)this.viewer.scrollIntoView({block:'start'});});
+   btn.type='button';btn.textContent=row.name;btn.addEventListener('click',()=>{this.inspect(row);if(matchMedia('(max-width:860px)').matches)this.viewer.scrollIntoView({block:'start'});});
    li.append(btn);this.el.results.append(li);
   }
  }
  /** Keep a contextual camera outside neighboring bones; close fit is reserved for isolation. */
  frame(obj,{tight=false,front=false}={}) {
   const s=new T.Box3().setFromObject(obj).getBoundingSphere(new T.Sphere());
-  const radius=tight?Math.max(.020,s.radius):Math.max(.18,s.radius*1.14);
+  const radius=tight?Math.max(.020,s.radius):Math.max(.035,s.radius*1.16);
   const dist=radius/Math.tan(T.MathUtils.degToRad(this.camera.fov/2))*Math.max(1,.68/this.camera.aspect);
   const direction=front?new T.Vector3(.12,.06,1).normalize():this.camera.position.clone().sub(this.orbit.target).normalize();
   this.orbit.target.copy(s.center);
   this.camera.position.copy(s.center).addScaledVector(direction,dist);
+  this.setPan(true);
   this.orbit.update();this.draw();
  }
  /** Fixed presets are accessible alternatives to free orbit and pinch. */
  view(mode) {
   if(!this.home)return;
   this.stopTour();
-  if(mode==='reset'){this.setRegion('');this.clearSelection();}
-  else if(['front','back','side'].includes(mode)){this.setRegion('');this.setIsolation(false);}
+  if(mode==='reset'){this.setRegion('');this.clearSelection();this.setPan(false);}
+  else if(['front','back','side'].includes(mode)){this.setRegion('');this.setIsolation(false);this.setPan(false);if(!this.current)this.writeDetails('','','');}
+  else if(mode==='in')this.setPan(true);
   let v=this.camera.position.clone().sub(this.orbit.target);
   switch(mode) {
    case 'reset':this.camera.position.copy(this.home.p);this.orbit.target.copy(this.home.target);break;

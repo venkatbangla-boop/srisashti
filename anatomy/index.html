@@ -4,12 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Explore bones, muscles and selected peripheral nerves in the Sri Sashti educational 3D anatomy studio.">
 <title>3D Anatomy Studio | Sri Sashti Physiotherapy Clinic</title>
-<link rel="stylesheet" href="studio.css?v=2">
+<link rel="icon" href="../assets/icons/favicon-48x48.png" sizes="48x48">
+<link rel="stylesheet" href="studio.css?v=3">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js"}}</script>
 </head>
 <body>
 <header class="bar">
-  <a href="../" class="brand home-return" data-ta-aria="Sri Sashti முகப்புக்குத் திரும்பு" aria-label="Back to Sri Sashti homepage"><svg class="emblem" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 7v22M7 18h22M18 7l6 11-6 11-6-11z" /></svg><span>Sri Sashti <small>Physiotherapy Clinic</small></span></a>
+  <a href="../" class="brand home-return" data-ta-aria="Sri Sashti முகப்புக்குத் திரும்பு" aria-label="Back to Sri Sashti homepage"><img class="emblem" src="../assets/icons/logo-transparent.png" alt="" width="36" height="36"><span>Sri Sashti <small>Physiotherapy Clinic</small></span></a>
   <div id="bar-model-slot"><div class="model-switch" id="model-switch" aria-label="Choose reference model" data-ta-aria="உடல் மாதிரியைத் தேர்ந்தெடுங்கள்">
         <button type="button" data-model="male" aria-pressed="true" data-ta="ஆண்">Male</button>
         <button type="button" data-model="female" aria-pressed="false" data-ta="பெண்">Female</button>
@@ -22,11 +23,14 @@
   <div id="viewport"><p id="status" role="status" data-ta="எலும்புக்கூடு ஏற்றப்படுகிறது…">Loading the skeleton…</p></div>
   <div class="stage-head">
     <div class="title-stack"><p class="eyebrow" id="model-caption">ADULT MALE ATLAS</p><h1 data-ta="மனித உடலமைப்பு">3D Anatomy Studio</h1><span id="view-state">FRONT VIEW</span></div>
-    <div class="stage-top-actions"><button id="tour" type="button" aria-pressed="false" data-ta="சுற்றிப் பார்">Studio orbit</button>
+    <div class="stage-top-actions">
+      <button id="tour" type="button" aria-pressed="false" data-ta="சுற்றிப் பார்">Studio orbit</button>
+      <a id="orbit-video" class="icon orbit-video" href="./studio-orbit-option-3.mp4" target="_blank" rel="noopener" aria-label="Watch the Option 3 movement video" data-ta-aria="மூன்றாவது அசைவு காணொளியைப் பாருங்கள்" title="Watch Option 3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span data-ta="காணொளி">Video</span></a>
     <button class="icon" id="expand" type="button" aria-label="Expand viewer" title="Expand viewer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button></div>
   </div>
   <div id="immersive-model-slot"></div>
-  <div class="zoom-rail" aria-label="Zoom controls">
+  <div class="zoom-rail" aria-label="Move, zoom and reset" data-ta-aria="நகர்த்த, பெரிதாக்க, மீட்டமைக்க">
+    <button id="pan-toggle" type="button" aria-pressed="false" aria-label="Pan: drag to move the view" data-ta-aria="காட்சியை நகர்த்த இழுக்கவும்" title="Pan: drag to move up, down or sideways"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-6 12 3 3 3-3m-9-9-3 3 3 3m12-6 3 3-3 3"/></svg><span data-ta="நகர்த்து">Pan</span></button>
     <button class="icon" type="button" data-view="in" aria-label="Zoom in">+</button>
     <button class="icon" type="button" data-view="out" aria-label="Zoom out">−</button>
     <button class="icon" type="button" data-view="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.7 5M4 5v6h6"/></svg></button>
@@ -48,40 +52,51 @@
   <div class="stage-dock">
     <div class="dock-row">
       <div class="switches" aria-label="Tissue layers">
-        <button type="button" data-layer="bones" aria-pressed="true"><i></i><span data-ta="எலும்புகள்">Bones</span></button>
-        <button type="button" data-layer="muscles" aria-pressed="false"><i></i><span data-ta="தசைகள்">Muscles</span></button>
-        <button type="button" data-layer="nerves" aria-pressed="false"><i></i><span data-ta="நரம்புகள்">Nerves</span></button>
+        <button type="button" data-layer="bones" aria-pressed="true"><i></i><span data-ta="எலும்பு">Bones</span></button>
+        <button type="button" data-layer="muscles" aria-pressed="false"><i></i><span data-ta="தசை">Muscles</span></button>
+        <button type="button" data-layer="nerves" aria-pressed="false"><i></i><span data-ta="நரம்பு">Nerves</span></button>
       </div>
     </div>
     <div class="region-dock" aria-label="Quick views" data-ta-aria="உடல் பகுதிகள்">
+      <button type="button" data-region="head" data-ta="தலை">Head</button>
       <button type="button" data-region="shoulder" data-ta="தோள்">Shoulder</button>
-      <button type="button" data-region="spine" data-ta="முதுகெலும்பு">Spine</button>
+      <button type="button" data-region="spine" aria-label="Spine" data-ta-aria="முதுகெலும்பு" data-ta="முதுகு">Spine</button>
       <button type="button" data-region="knee" data-ta="முழங்கால்">Knee</button>
     </div>
     <div class="stage-controls" aria-label="View angles">
-      <button type="button" data-view="front" data-ta="முன்புறம்">Front</button>
-      <button type="button" data-view="back" data-ta="பின்புறம்">Back</button>
-      <button type="button" data-view="side" data-ta="பக்கவாட்டு">Side</button>
+      <button type="button" data-view="front" aria-label="Front view" data-ta-aria="முன்புறத் தோற்றம்" data-ta="முன்">Front</button>
+      <button type="button" data-view="back" aria-label="Back view" data-ta-aria="பின்புறத் தோற்றம்" data-ta="பின்">Back</button>
+      <button type="button" data-view="side" aria-label="Side view" data-ta-aria="பக்கவாட்டுத் தோற்றம்" data-ta="பக்கம்">Side</button>
       <button type="button" id="open-search" aria-label="Find a structure"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button>
     </div>
   </div>
 </section>
-<aside class="study" aria-label="Anatomy search and instructions">
-  <section class="instructions">
-    <p class="eyebrow" data-ta="மாதிரியை ஆராயுங்கள்">EXPLORE THE MODEL</p>
-    <h2 data-ta="அருகில் பாருங்கள்">Look closer.</h2>
-    <p class="muted" data-ta="திருப்ப இழுக்கவும். பெரிதாக்க இரண்டு விரல்களை விரிக்கவும். ஒரு பகுதியைத் தொட்டால் அதன் தகவல் தெரியும்.">Drag to rotate, pinch to zoom and tap a structure. Pick a region for a close-up.</p>
-    <span id="graphics-mode" hidden>Lite graphics</span><p class="coverage-note" id="model-coverage"></p>
+<aside class="study" aria-label="Anatomy structure details and search" data-ta-aria="உடல் பகுதி தகவலும் தேடலும்">
+  <section id="desktop-details" class="structure-panel" aria-label="Structure details" data-ta-aria="உடல் பகுதி தகவல்">
+    <p class="eyebrow" data-ta="உடல் பகுதி தகவல்">Structure details</p>
+    <p id="desktop-part-placeholder" class="muted" data-ta="தகவலைப் பார்க்க மாதிரியில் ஒரு பகுதியைத் தேர்ந்தெடுங்கள் அல்லது கீழே தேடுங்கள்.">Select a part on the model or search below to see its description.</p>
+    <div id="desktop-part-content" aria-live="polite" hidden>
+      <p id="desktop-part-layer" class="part-type"></p>
+      <h2 id="desktop-part-name"></h2>
+      <p id="desktop-part-info" class="muted"></p>
+      <p id="desktop-part-role" class="muted" hidden></p>
+      <a id="desktop-part-ref" target="_blank" rel="noopener noreferrer" data-ta="உடலமைப்பு ஆதாரம்" hidden>Anatomy reference</a>
+    </div>
   </section>
   <section class="lookup" aria-label="Find a structure">
     <label for="lookup" data-ta="உடல் பகுதியைத் தேடுங்கள்">Find a structure</label>
-    <input id="lookup" type="search" placeholder="Femur, deltoid, sciatic nerve…" data-ta-placeholder="தொடை எலும்பு, தோள், சயாட்டிக் நரம்பு…" autocomplete="off">
+    <input id="lookup" type="search" placeholder="Head, femur, deltoid…" data-ta-placeholder="தலை, தொடை எலும்பு, தோள் தசை…" autocomplete="off">
     <p id="count" class="muted" aria-live="polite"></p>
     <ul id="results"></ul>
+  </section>
+  <section class="viewer-help">
+    <p class="desktop-gestures muted" data-ta="சுற்ற இழுக்கவும் · நகர்த்த வலது மவுஸ் பொத்தானை அழுத்தி இழுக்கவும் அல்லது ‘நகர்த்து’ என்பதைப் பயன்படுத்தவும் · பெரிதாக்க சக்கரத்தை உருட்டவும்">Drag to rotate · Right-drag / Pan to move · Scroll to zoom</p>
+    <p class="touch-gestures muted" data-ta="சுற்ற இழுக்கவும் · நகர்த்த ‘நகர்த்து’ அல்லது இரண்டு விரல்கள் · பெரிதாக்க இரண்டு விரல்களை விரிக்கவும்">Drag to rotate · Use Pan or two fingers · Pinch to zoom</p>
+    <span id="graphics-mode" hidden data-ta="எளிய வரைகலை">Lite graphics</span><p class="coverage-note" id="model-coverage"></p>
   </section>
 </aside>
 </div>
 <footer><p data-ta="கல்விக்காகத் தேர்ந்தெடுத்த உடல் பகுதிகள் மட்டுமே. நோய் கண்டறிதல் அல்லது சிகிச்சைக்கான கருவி அல்ல.">Selected structures for education only, not a diagnostic or treatment tool.</p>
 <details><summary>Sources and coverage</summary><p>Model adapted from <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy, the libre 3D atlas of anatomy</a> (Gauthier Kervyn, Marcin Zielinski and contributors), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, based on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">BodyParts3D</a>, © The Database Center for Life Science / Kousaku Okubo. See <a href="./credits.txt">credits and changes</a>.</p><p>The male atlas includes bones, selected skeletal muscles and selected peripheral nerves. The female bones and muscles are adapted from the same CC BY 4.0 educational sculpture by <a href="https://sketchfab.com/3d-models/female-anatomy-by-chera-muscles-132188d5be9b47eabb0e64b378d81603">CheRa</a>, via <a href="https://draw.racolw.org/?lang=en&amp;page=female-muscles">Draw Practice Lab</a>. Female nerve paths are original, simplified educational diagrams positioned on this model using <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/13-4-the-peripheral-nervous-system">OpenStax Anatomy &amp; Physiology §13.4</a> as a reference. They are not measurements or scan data. For a separate scan-based skeleton, see the <a href="https://bonehub.github.io/Educational-Atlas/">BoneHub Educational Atlas</a>. Neither view is for diagnosis or treatment.</p><p id="inventory"></p></details></footer>
-</main><script type="module" src="studio.js?v=5"></script>
+</main><script type="module" src="studio.js?v=6"></script>
 </body></html>

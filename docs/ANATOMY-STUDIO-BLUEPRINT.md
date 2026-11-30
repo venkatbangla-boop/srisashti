@@ -47,3 +47,14 @@ Scope: anatomy/index.html, studio.js, studio.css, credits.txt, female model asse
   views. This is presentation only: original mesh files and selectable labels are untouched.
 - Scope: viewer script, script cache revision and this blueprint. Female rendering,
   clinic routes and the source attribution do not change.
+
+## Approved Option 3 and responsive viewer
+The anatomy route alone adds the approved educational movement demonstration for
+male and female skeletons. Motion is loaded only on demand, does not alter the
+underlying atlas assets, and restores the exact neutral mesh transforms on
+completion or cancellation. The standard camera turn remains for unrigged
+muscle/nerve combinations and graphics fallback. Reduced motion has a static
+side view. The approved separate MP4 is opt-in, not fetched by the homepage.
+The compact dock, named Head / Skull view, pan and zoom controls, and responsive
+description panel do not change clinic routes or patient-facing clinical advice.
+Revert the one release commit to restore the prior studio.
