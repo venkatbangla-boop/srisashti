@@ -109,6 +109,7 @@ class AnatomyStudio {
   this.tourToken=0;
   this.motionByLayer=new WeakMap();
   this.motion=null;
+  this.tourLayers=null;
   this.panning=false;
   this.inspecting=false;
   this.isolated=null;
@@ -522,68 +523,85 @@ class AnatomyStudio {
   const label=this.isolated?this.tr('Show all structures','அனைத்தையும் பார்'):this.tr('Isolate structure','தனியாகப் பார்');
   this.el.isolate.setAttribute('aria-pressed',String(!!this.isolated));this.el.isolate.ariaLabel=label;this.el.isolate.title=label;
  }
- /** Run the approved clip's poses only on an isolated skeleton. Tissue overlays
-  * remain aligned; on low graphics, combined layers, or load failure keep the original turn. */
+ /** Play the approved Blender poses directly on the selected skeleton.
+  * Unrigged layers are hidden for the demonstration only, never deformed.
+  * Both renderers get identical transforms. A failed rig load is retryable
+  * and is not presented as a successful camera-only demonstration. */
  async playTour(){
   if(!this.home||this.swapping||this.loading||this.inspecting)return;
   this.view('reset');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){this.view('side');return;}
-  const model=this.model, layer=this.layers.bones, solo=layer?.group.visible&&!this.layers.muscles?.group.visible&&!this.layers.nerves?.group.visible;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const model=this.model,layer=this.layers.bones;
   const token=++this.tourToken;
   this.tourActive=true;
+  this.status.hidden=true;
   this.el.tour.textContent=this.tr('Stop orbit','நிறுத்து');
   this.el.tour.setAttribute('aria-pressed','true');
-  this.el['view-state'].textContent=this.tr('STUDIO ORBIT','ஸ்டூடியோ சுழற்சி');
-  if(solo&&!this.lite){
-   try{
-    let pending=this.motionByLayer.get(layer);
-    if(!pending){
-     pending=import('./studio-motion.js?v=1').then(({StudioMotion})=>StudioMotion.load(layer,model));
-     this.motionByLayer.set(layer,pending);
-    }
-    const motion=await pending;
-    if(token!==this.tourToken)return;
-    this.motion=motion;
-   }catch(error){
-    this.motionByLayer.delete(layer);
-    if(token!==this.tourToken)return;
-    console.warn('Using the standard studio turn:',error);
+  this.el['view-state'].textContent=this.tr('LOADING MOVEMENT','அசைவு ஏற்றப்படுகிறது');
+  try{
+   let pending=this.motionByLayer.get(layer);
+   if(!pending){
+    pending=import('./studio-motion.js?v=1').then(({StudioMotion})=>StudioMotion.load(layer,model));
+    this.motionByLayer.set(layer,pending);
    }
-  }
-  if(token!==this.tourToken)return;
-  const start=performance.now(),duration=this.motion?.duration??7.2;
-  const target=this.home.target.clone(),base=this.home.p.distanceTo(target);
-  let last=0;
-  const rotate=now=>{
+   const motion=await pending;
    if(token!==this.tourToken)return;
-   const seconds=Math.min(duration,(now-start)/1000),t=seconds/duration;
-   if(now-last>(this.lite?64:30)||t===1){
-    const smooth=t*t*(3-2*t);
-    const a=this.motion?-this.motion.angleAt(seconds):smooth*2*Math.PI;
-    if(this.motion)this.motion.setTime(seconds);
-    const room=this.motion?Math.min(1,seconds/.55,(duration-seconds)/.68):0;
-    const center=target.clone();center.y+=.16*room;
-    const distance=base*(1+.29*room);
-    const pitch=this.motion?0:.10*Math.sin(a/2)*distance;
-    this.camera.position.copy(center).add(new T.Vector3(Math.sin(a)*distance,pitch,Math.cos(a)*distance));
+   this.motion=motion;
+  }catch(error){
+   this.motionByLayer.delete(layer);
+   if(token!==this.tourToken)return;
+   this.stopTour();
+   this.el['view-state'].textContent=this.tr('FRONT VIEW','முன்புறத் தோற்றம்');
+   this.status.textContent=this.tr('Movement could not load. Press Studio Orbit to retry.','அசைவை ஏற்ற முடியவில்லை. மீண்டும் சுற்றிப் பார் என்பதை அழுத்துங்கள்.');
+   this.status.hidden=false;
+   console.warn('Studio movement could not load:',error);
+   return;
+  }
+  this.tourLayers=new Map(Object.values(this.layers).map(({group})=>[group,group.visible]));
+  const temporarilyHidden=Object.values(this.layers).some(({group})=>group!==layer.group&&group.visible);
+  for(const group of this.tourLayers.keys())group.visible=group===layer.group;
+  this.updateLayerAppearance();this.modelText();
+  this.el['view-state'].textContent=temporarilyHidden?
+   this.tr('SKELETON MOTION · LAYERS RESTORE AFTER','எலும்புக்கூடு அசைவு · அடுக்குகள் மீண்டும் தோன்றும்'):
+   this.tr('STUDIO ORBIT','ஸ்டூடியோ சுழற்சி');
+  const start=performance.now(),duration=this.motion.duration;
+  let last=0;
+  const animate=now=>{
+   if(token!==this.tourToken)return;
+   const seconds=Math.min(duration,(now-start)/1000);
+   if(now-last>(this.lite?75:30)||seconds===duration){
+    // A user explicitly requested model motion. Reduced-motion preference
+    // still suppresses the moving camera and its framing transition.
+    const angle=reduce?-Math.PI/9:-this.motion.angleAt(seconds);
+    this.motion.setTime(seconds);
+    const room=reduce?1:Math.min(1,seconds/.55,(duration-seconds)/.68);
+    const center=this.home.target.clone();center.y+=.16*room;
+    const distance=this.home.p.distanceTo(this.home.target)*(1+.29*room);
+    this.camera.position.copy(center).add(new T.Vector3(Math.sin(angle)*distance,0,Math.cos(angle)*distance));
     this.orbit.target.copy(center);
     this.camera.lookAt(center);this.draw();last=now;
    }
-   if(t===1){
+   if(seconds===duration){
     this.stopTour();
     this.camera.position.copy(this.home.p);this.orbit.target.copy(this.home.target);
     this.orbit.update();this.draw();
     this.el['view-state'].textContent=this.tr('FRONT VIEW','முன்புறத் தோற்றம்');
-   } else this.tourFrame=requestAnimationFrame(rotate);
+   } else this.tourFrame=requestAnimationFrame(animate);
   };
-  this.tourFrame=requestAnimationFrame(rotate);
+  this.tourFrame=requestAnimationFrame(animate);
  }
- /** Cancel both an awaiting load and an active frame; never leave articulated meshes behind. */
+ /** Cancel a pending or active animation and restore each layer exactly once. */
  stopTour(){
   this.tourToken++;
   if(this.tourFrame)cancelAnimationFrame(this.tourFrame);
   this.tourFrame=0;this.tourActive=false;
-  if(this.motion){this.motion.reset();this.motion=null;this.draw();}
+  if(this.motion){this.motion.reset();this.motion=null;}
+  if(this.tourLayers){
+   for(const [group,visible] of this.tourLayers)group.visible=visible;
+   this.tourLayers=null;
+   this.updateLayerAppearance();this.modelText();this.draw();
+   this.el['view-state'].textContent=this.tr('DETAIL VIEW','அருகில்');
+  }
   this.el.tour.setAttribute('aria-pressed','false');
   this.el.tour.textContent=this.tr('Studio orbit','சுற்றிப் பார்');
  }

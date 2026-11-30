@@ -49,12 +49,13 @@ Scope: anatomy/index.html, studio.js, studio.css, credits.txt, female model asse
   clinic routes and the source attribution do not change.
 
 ## Approved Option 3 and responsive viewer
-The anatomy route alone adds the approved educational movement demonstration for
-male and female skeletons. Motion is loaded only on demand, does not alter the
-underlying atlas assets, and restores the exact neutral mesh transforms on
-completion or cancellation. The standard camera turn remains for unrigged
-muscle/nerve combinations and graphics fallback. Reduced motion has a static
-side view. The approved separate MP4 is opt-in, not fetched by the homepage.
+Studio Orbit applies the approved Blender poses directly to the male or female
+bones in both WebGL and Lite. The source video was an approval reference only;
+it has no viewer button, embedded player, or released media asset. Motion
+loads on demand, leaves the underlying atlas assets untouched, and restores
+the exact neutral mesh transforms on completion or cancellation. Tissue
+overlays are briefly hidden then restored to avoid mismatched rigging.
+Reduced-motion mode avoids the camera sweep during user-initiated playback.
 The compact dock, named Head / Skull view, pan and zoom controls, and responsive
 description panel do not change clinic routes or patient-facing clinical advice.
 Revert the one release commit to restore the prior studio.
