@@ -592,6 +592,7 @@ class AnatomyStudio {
  }
  /** Cancel a pending or active animation and restore each layer exactly once. */
  stopTour(){
+  const pending=this.tourActive&&!this.tourLayers;
   this.tourToken++;
   if(this.tourFrame)cancelAnimationFrame(this.tourFrame);
   this.tourFrame=0;this.tourActive=false;
@@ -601,6 +602,8 @@ class AnatomyStudio {
    this.tourLayers=null;
    this.updateLayerAppearance();this.modelText();this.draw();
    this.el['view-state'].textContent=this.tr('DETAIL VIEW','அருகில்');
+  }else if(pending){
+   this.el['view-state'].textContent=this.tr('FRONT VIEW','முன்புறத் தோற்றம்');
   }
   this.el.tour.setAttribute('aria-pressed','false');
   this.el.tour.textContent=this.tr('Studio orbit','சுற்றிப் பார்');
