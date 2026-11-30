@@ -7,7 +7,8 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
 const durationSeconds = 22;
-const poseRevision = 'option3-1';
+// Revalidate the approved Female bake without invalidating the unchanged Male pose URL.
+const poseRevision = Object.freeze({male:'option3-1',female:'option3-female-r2'});
 const sourceMeshCount = Object.freeze({male:238,female:164});
 
 /** Own one model's pose stream and its original, flat glTF mesh matrices. */
@@ -30,7 +31,7 @@ export class StudioMotion {
  }
 
  static async #loadData(model){
-  const source=new URL(`./studio-motion-${model}.bin?v=${poseRevision}`,import.meta.url);
+  const source=new URL(`./studio-motion-${model}.bin?v=${poseRevision[model]}`,import.meta.url);
   const response=await fetch(source);
   if(!response.ok)throw new Error('Motion stream could not be loaded.');
   const buffer=await response.arrayBuffer();

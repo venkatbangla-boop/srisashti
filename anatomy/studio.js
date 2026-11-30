@@ -541,7 +541,7 @@ class AnatomyStudio {
   try{
    let pending=this.motionByLayer.get(layer);
    if(!pending){
-    pending=import('./studio-motion.js?v=1').then(({StudioMotion})=>StudioMotion.load(layer,model));
+    pending=import('./studio-motion.js?v=2').then(({StudioMotion})=>StudioMotion.load(layer,model));
     this.motionByLayer.set(layer,pending);
    }
    const motion=await pending;
