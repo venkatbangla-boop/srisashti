@@ -29,6 +29,37 @@
   <meta name="twitter:title" content="Sri Sashti Physiotherapy Clinic | Palladam & Senjeri Pirivu">
   <meta name="twitter:description" content="Official physiotherapy clinic website for Palladam and Senjeri Pirivu. Book care for back pain, neck pain, knee pain, arthritis, electrotherapy and rehabilitation.">
   <meta name="twitter:image" content="https://srisashtiphysio.co.in/assets/images/hero-wide.webp">
+  <style>
+    html.sashti-intro-pending body{overflow:hidden}
+    html.sashti-intro-pending #logoSplash[hidden]{
+      display:grid;place-items:center;position:fixed;inset:0;z-index:3000;
+      background:#f5fcf8;color:#183b36;text-align:center;padding:1rem
+    }
+    html.sashti-intro-pending #logoSplash[hidden] video{display:none}
+    html.sashti-intro-pending #logoSplash[hidden] img{display:block;width:min(64vw,280px);height:auto;margin:auto}
+    #logoSplash .logo-splash-skip{
+      position:absolute;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));
+      background:#fff;color:#153e34;border:1px solid #4c7466;border-radius:.65rem;
+      cursor:pointer;font:inherit;font-weight:650;padding:.55rem 1rem;min-height:44px
+    }
+    #logoSplash .logo-splash-skip:focus-visible{outline:3px solid #127566;outline-offset:2px}
+  </style>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const key = "sashtiLogoSplashSeen";
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      try { if (sessionStorage.getItem(key) === "true") return; } catch {}
+      root.classList.add("sashti-intro-pending");
+      // Reveal the page even if the main script never loads.
+      window.setTimeout(() => root.classList.remove("sashti-intro-pending"), 4500);
+      document.addEventListener("click", (event) => {
+        if (event.target.id !== "skipLogoSplash" || !root.classList.contains("sashti-intro-pending")) return;
+        root.classList.remove("sashti-intro-pending");
+        try { sessionStorage.setItem(key, "true"); } catch {}
+      });
+    })();
+  </script>
   <link rel="preload" as="image" href="assets/images/hero-wide.webp">
   <link rel="stylesheet" href="assets/css/styles.css?v=hero-spacing">
   <link rel="stylesheet" href="anatomy/home-teaser.css">
@@ -140,6 +171,7 @@
         <span>Move better. Recover stronger.</span>
       </div>
     </div>
+    <button type="button" class="logo-splash-skip" id="skipLogoSplash">Skip intro</button>
   </div>
   <a href="#main" class="skip">Skip to content</a>
 
@@ -928,6 +960,6 @@
     </div>
   </div>
 
-  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/app.js?v=intro-20261205" defer></script>
 </body>
 </html>

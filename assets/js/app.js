@@ -636,68 +636,69 @@ function initAutoGalleries() {
 function initLogoSplash() {
   const splash = $("#logoSplash");
   if (!splash) return;
-
+  const root = document.documentElement;
+  const pending = "sashti-intro-pending";
   const storageKey = "sashtiLogoSplashSeen";
-  let alreadySeen = false;
-  try {
-    alreadySeen = sessionStorage.getItem(storageKey) === "true";
-    if (!alreadySeen) sessionStorage.setItem(storageKey, "true");
-  } catch (error) {
-    alreadySeen = false;
-  }
 
-  if (alreadySeen) {
+  // The initial HTML decides whether to show the cover. Never pop it over an
+  // already visible homepage if the startup deadline or Skip removed it.
+  if (!root.classList.contains(pending)) {
     splash.remove();
     return;
   }
 
   const video = $(".logo-splash-video", splash);
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let closed = false;
-  let closeTimer = null;
+  const skip = $("#skipLogoSplash", splash);
+  let finished = false;
+  let startupTimer;
+  let safetyTimer;
 
-  function closeSplash(delay = 0) {
-    window.clearTimeout(closeTimer);
-    closeTimer = window.setTimeout(() => {
-      if (closed) return;
-      closed = true;
-      video?.pause();
-      document.body.classList.remove("logo-splash-active");
-      splash.classList.add("is-hiding");
-      window.setTimeout(() => {
-        splash.classList.add("is-clearing");
-        window.setTimeout(() => splash.remove(), reducedMotion ? 0 : 160);
-      }, reducedMotion ? 0 : 90);
-    }, delay);
+  function finish(immediate = false) {
+    if (finished) return;
+    finished = true;
+    window.clearTimeout(startupTimer);
+    window.clearTimeout(safetyTimer);
+    video?.pause();
+    try { sessionStorage.setItem(storageKey, "true"); } catch {}
+    root.classList.remove(pending);
+    document.body.classList.remove("logo-splash-active");
+    const restoreFocus = document.activeElement === skip;
+    if (immediate) {
+      splash.remove();
+      if (restoreFocus) $(".skip")?.focus({ preventScroll: true });
+      return;
+    }
+    splash.setAttribute("inert", "");
+    splash.classList.add("is-hiding", "is-clearing");
+    window.setTimeout(() => {
+      splash.remove();
+      if (restoreFocus) $(".skip")?.focus({ preventScroll: true });
+    }, 180);
   }
 
   splash.hidden = false;
+  splash.setAttribute("aria-hidden", "false");
+  root.classList.remove(pending);
   document.body.classList.add("logo-splash-active");
+  skip?.addEventListener("click", () => finish(true), { once:true });
+  if (!video) { finish(true); return; }
 
-  if (video) {
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    if (video.readyState >= 2) splash.classList.add("video-ready");
-    video.addEventListener("loadeddata", () => splash.classList.add("video-ready"), { once:true });
-    video.addEventListener("canplay", () => splash.classList.add("video-ready"), { once:true });
-    video.addEventListener("playing", () => splash.classList.add("video-ready"), { once:true });
-    video.addEventListener("error", () => closeSplash(1100), { once:true, capture:true });
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.addEventListener("playing", () => {
+    window.clearTimeout(startupTimer);
+    splash.classList.add("video-ready");
+  }, { once:true });
+  video.addEventListener("ended", () => finish(), { once:true });
+  video.addEventListener("error", () => finish(true), { once:true, capture:true });
+  startupTimer = window.setTimeout(() => finish(true), 3000);
+  safetyTimer = window.setTimeout(() => finish(true), 15000);
+  try {
+    video.play()?.catch(() => finish(true));
+  } catch {
+    finish(true);
   }
-
-  if (reducedMotion) {
-    video?.removeAttribute("autoplay");
-    video?.pause();
-    closeSplash(700);
-    return;
-  }
-
-  const playPromise = video?.play();
-  if (playPromise && typeof playPromise.catch === "function") {
-    playPromise.catch(() => closeSplash(900));
-  }
-
-  closeSplash(1500);
 }
 
 function initIdleLogoSaver() {
