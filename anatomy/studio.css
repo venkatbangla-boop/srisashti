@@ -193,3 +193,15 @@ body.viewer-expanded{overflow:hidden}
 }
 @media (min-width:375px) and (max-width:860px){
 }
+
+/* Match clinic navigation timing; the canvas and camera retain their own controls. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){
+    animation-duration:160ms;
+    animation-timing-function:ease-out;
+  }
+  :is(.bar,.controls,.stage-dock) button:not(:disabled){
+    transition:background-color 140ms ease-out,border-color 140ms ease-out;
+  }
+}

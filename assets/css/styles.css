@@ -289,7 +289,6 @@ button,input,select,textarea{font:inherit}
   object-fit:contain;
   filter:drop-shadow(0 8px 18px rgba(14,116,104,.16));
   transform-origin:center;
-  animation:sashtiRunPulse 2.9s ease-in-out infinite;
 }
 .brand b{
   display:block;
@@ -394,7 +393,6 @@ button,input,select,textarea{font:inherit}
     url("../images/hero-ambient-cinematic.png") center right/cover no-repeat;
   transform:scale(1.05);
   transform-origin:center;
-  animation:ambientDrift 18s ease-in-out infinite alternate;
   filter:saturate(1.04) contrast(1.02);
 }
 .hero-watermark{
@@ -410,7 +408,6 @@ button,input,select,textarea{font:inherit}
   height:auto;
   filter:blur(.2px);
   transform-origin:center;
-  animation:sashtiRunPulse 3.1s ease-in-out infinite;
 }
 .hero-inner{
   display:grid;
@@ -774,12 +771,6 @@ h3{margin:.2rem 0;letter-spacing:-.02em}
   gap:14px;
   box-shadow:0 18px 46px rgba(14,116,104,.12);
 }
-.quick-result.is-updated{animation:quickPulse .65s ease}
-@keyframes quickPulse{
-  0%{transform:scale(.985);box-shadow:0 0 0 rgba(14,116,104,0)}
-  45%{transform:scale(1);box-shadow:0 0 0 10px rgba(14,116,104,.08)}
-  100%{transform:scale(1);box-shadow:0 18px 46px rgba(14,116,104,.12)}
-}
 .quick-result h3{margin:0 0 6px;font-size:1.32rem}
 .quick-result p{margin:0}
 
@@ -1058,7 +1049,6 @@ h3{margin:.2rem 0;letter-spacing:-.02em}
   height:220px;
   border-radius:50%;
   background:radial-gradient(circle, rgba(14,116,104,.22), rgba(14,116,104,0) 68%);
-  animation:doctorPulse 4.8s ease-in-out infinite;
 }
 .doctor-visual img{
   position:relative;
@@ -1082,10 +1072,9 @@ h3{margin:.2rem 0;letter-spacing:-.02em}
   font-size:.84rem;
   font-weight:900;
   color:var(--green-strong);
-  animation:floatSoft 5.8s ease-in-out infinite;
 }
 .doctor-floating-one{left:18px;bottom:34px}
-.doctor-floating-two{right:18px;top:24px;animation-delay:-1.6s}
+.doctor-floating-two{right:18px;top:24px}
 .doctor-copy{padding:22px}
 .trust-list{
   display:flex;
@@ -1395,36 +1384,50 @@ h3{margin:.2rem 0;letter-spacing:-.02em}
 .sheet-card textarea{min-height:92px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-.reveal{
-  opacity:0;
-  transform:translateY(22px) scale(.985);
-  transition:opacity .65s ease,transform .65s ease;
+/* Motion is an enhancement: no element needs JS to become visible or operable. */
+@keyframes clinic-arrive{
+  from{opacity:.88;transform:translateY(8px)}
+  to{opacity:1;transform:none}
 }
-.reveal.show{opacity:1;transform:none}
+@keyframes clinic-disclose{
+  from{opacity:.90;transform:translateY(-4px)}
+  to{opacity:1;transform:none}
+}
 
-@keyframes floatSoft{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-8px)}
+:is(.btn,.language-toggle,.menubtn,.pain-chip,.mobilemenu a,.mobilemenu button,
+    .bottom-nav a,.bottom-nav button,.faq summary,.branch-seo-main summary):focus-visible{
+  outline:2px solid var(--blue);
+  outline-offset:3px;
 }
-@keyframes sashtiRunPulse{
-  0%,100%{
-    transform:translateX(0) scale(1);
-    filter:drop-shadow(0 0 0 rgba(0,107,95,0));
+.language-toggle:focus-visible{outline-color:var(--white)}
+
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){
+    animation-duration:160ms;
+    animation-timing-function:ease-out;
   }
-  45%{
-    transform:translateX(4px) scale(1.025);
-    filter:drop-shadow(0 8px 14px rgba(0,107,95,.14));
+  .reveal.motion-enter:not(:focus-within):not(:target){animation:clinic-arrive 280ms cubic-bezier(.22,1,.36,1)}
+  .mobilemenu.open:not(:focus-within),
+  :is(.faq,.branch-seo-main) details[open]>p{
+    animation:clinic-disclose 160ms ease-out;
+  }
+  :is(.btn,.language-toggle,.menubtn,.pain-chip,.mobilemenu a,.mobilemenu button,
+      .bottom-nav a,.bottom-nav button):not(:disabled){
+    transition:transform 140ms ease-out;
+  }
+  :is(.btn,.language-toggle,.menubtn,.pain-chip,.mobilemenu a,.mobilemenu button,
+      .bottom-nav a,.bottom-nav button):not(:disabled):active{
+    transform:scale(.98);
+  }
+  @media (hover:hover) and (pointer:fine){
+    :is(.btn,.language-toggle,.menubtn,.pain-chip,.mobilemenu a,.mobilemenu button,
+        .bottom-nav a,.bottom-nav button):not(:disabled):hover:not(:active){
+      transform:translateY(-2px);
+    }
   }
 }
-@keyframes ambientDrift{
-  0%{transform:scale(1.05) translate3d(0,0,0)}
-  50%{transform:scale(1.08) translate3d(-1.4%,0,0)}
-  100%{transform:scale(1.06) translate3d(1.2%,-1%,0)}
-}
-@keyframes doctorPulse{
-  0%,100%{transform:scale(.96);opacity:.55}
-  50%{transform:scale(1.04);opacity:.88}
-}
+
 @keyframes logoSplashGlow{
   0%,100%{opacity:.5;transform:scale(.96)}
   50%{opacity:.9;transform:scale(1.04)}
@@ -1544,6 +1547,5 @@ h3{margin:.2rem 0;letter-spacing:-.02em}
 
 @media (prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
-  .reveal{opacity:1;transform:none}
   .brand img,.hero-watermark img{animation:none}
 }

@@ -84,7 +84,6 @@ const guides = {
 let lang = localStorage.getItem("ss_lang") || "en";
 let selectedProblem = "Back Pain Care";
 let lastFocus = null;
-const animatedCounts = new WeakSet();
 let deferredInstallPrompt = null;
 let branchActionType = "call";
 let branchActionProblem = "";
@@ -228,15 +227,17 @@ function updateQuickResult(problem, openBooking) {
 
   $$(".pain-chip").forEach(btn => btn.classList.toggle("active", btn.dataset.problem === problem));
 
-  result.classList.remove("is-updated");
-  void result.offsetWidth;
-  result.classList.add("is-updated");
   updateSelectedSummary();
+  ClinicNavigationMotion.feedback(result);
 
   if (openBooking) {
     trackEvent(`quick_help_${problem.toLowerCase().replaceAll(" ", "_")}`);
-    result.scrollIntoView({ behavior:"smooth", block:"center" });
-    setTimeout(openSheet, 450);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      openSheet();
+    } else {
+      result.scrollIntoView({ behavior:"smooth", block:"center" });
+      setTimeout(openSheet, 450);
+    }
   }
 }
 
@@ -358,27 +359,6 @@ function trapFocus(e) {
     e.preventDefault();
     first.focus();
   }
-}
-
-function animateCount(el) {
-  if (!el || animatedCounts.has(el)) return;
-  animatedCounts.add(el);
-  const raw = (el.dataset.count || "").trim();
-  const target = Number.parseInt(raw, 10);
-  const suffix = raw.includes("%") ? "%" : "";
-  if (!Number.isFinite(target)) return;
-
-  const duration = 900;
-  const startTime = performance.now();
-
-  function tick(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    el.textContent = `${Math.round(target * eased)}${suffix}`;
-    if (progress < 1) requestAnimationFrame(tick);
-  }
-
-  requestAnimationFrame(tick);
 }
 
 function hydrateIcons(root = document) {
@@ -920,24 +900,77 @@ function initIdleLogoSaver() {
   }
 }
 
+/**
+ * Owns homepage-only presentation: one-shot reveals and the mobile menu state.
+ * Created once on DOM ready. Uses the document and browser preferences; no
+ * booking, language, or saved state. If observer support is absent or motion
+ * is reduced, content remains visible and menu controls stay available.
+ */
+class ClinicNavigationMotion {
+  constructor(root) {
+    this.root = root;
+    this.reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.wide = window.matchMedia("(min-width: 760px)");
+    this.button = root.querySelector("#menuBtn");
+    this.menu = root.querySelector("#mobileMenu");
+  }
+
+  /** Animate updated guidance without forcing layout or fading focused controls. */
+  static feedback(result) {
+    const previous = ClinicNavigationMotion.resultAnimation;
+    if (previous) previous.cancel();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        result.matches(":focus-within") || typeof result.animate !== "function") return;
+    ClinicNavigationMotion.resultAnimation =
+      result.animate([{opacity:.9}, {opacity:1}], {duration:160, easing:"ease-out"});
+  }
+
+  /** Bind the menu for this document and opt only off-screen sections into motion. */
+  start() {
+    if (this.button && this.menu) {
+      this.button.addEventListener("click", () => this.setMenu(!this.menu.classList.contains("open")));
+      this.menu.addEventListener("click", event => {
+        if (event.target.closest("a")) this.setMenu(false);
+      });
+      this.root.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !this.menu.classList.contains("open") ||
+            this.root.querySelector("#bookingSheet.open, #branchActionSheet.open")) return;
+        this.setMenu(false);
+        this.button.focus();
+      });
+      this.wide.addEventListener?.("change", event => {
+        if (event.matches) this.setMenu(false);
+      });
+    }
+
+    if (this.reduce.matches || typeof IntersectionObserver !== "function") return;
+    const candidates = [...this.root.querySelectorAll(".reveal")]
+      .filter(section => section.getBoundingClientRect().top >= window.innerHeight);
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(({target, isIntersecting}) => {
+        if (!isIntersecting) return;
+        observer.unobserve(target);
+        if (this.reduce.matches ||
+            target.matches(":focus-within,:target") || target.querySelector(":target")) return;
+        target.classList.add("motion-enter");
+      });
+    });
+    candidates.forEach(section => observer.observe(section));
+  }
+
+  /** Synchronize the existing CSS disclosure with the button's accessible state. */
+  setMenu(open) {
+    this.menu.classList.toggle("open", open);
+    this.button.setAttribute("aria-expanded", String(open));
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initLogoSplash();
   hydrateIcons();
   $("#year").textContent = new Date().getFullYear();
 
   $("#languageToggle")?.addEventListener("click", () => setLanguage(lang === "en" ? "ta" : "en"));
-
-  $("#menuBtn")?.addEventListener("click", () => {
-    const menu = $("#mobileMenu");
-    const btn = $("#menuBtn");
-    const open = menu.classList.toggle("open");
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-
-  $$(".mobilemenu a").forEach(a => a.addEventListener("click", () => {
-    $("#mobileMenu").classList.remove("open");
-    $("#menuBtn")?.setAttribute("aria-expanded", "false");
-  }));
 
   document.addEventListener("click", e => {
     const trigger = e.target.closest("[data-open-booking]");
@@ -1013,30 +1046,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.open(`https://wa.me/${branchPhone}?text=${text}`, "_blank", "noopener,noreferrer");
   });
 
-  const revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        if (entry.target.dataset.revealDelay) {
-          entry.target.style.transitionDelay = entry.target.dataset.revealDelay;
-        }
-        entry.target.classList.add("show");
-        entry.target.querySelectorAll("[data-count]").forEach(animateCount);
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold:.12 });
-  $$(".reveal").forEach(el => revealObserver.observe(el));
-
-  $$("[data-count]").forEach(el => {
-    const container = el.closest(".reveal");
-    if (!container) animateCount(el);
-  });
-
-  $$(".program-card.reveal, .journey-card.reveal, .review-grid article, .family-grid article").forEach((el, index) => {
-    el.dataset.revealDelay = `${Math.min(index * 70, 280)}ms`;
-    if (!el.classList.contains("reveal")) el.classList.add("reveal");
-    revealObserver.observe(el);
-  });
+  new ClinicNavigationMotion(document).start();
 
   setLanguage(lang);
   updateQuickResult("Back Pain Care", false);
